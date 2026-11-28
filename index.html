@@ -79,7 +79,7 @@
   }
   .btn-group button {
     flex: 1 1 0; /* 等分宽度 */
-    min-width: 140px;
+    min-width: 130px;
     padding: 12px 10px;
     font-size: 14px;
     border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
@@ -95,14 +95,6 @@
     background: rgba(255,255,255,0.07); color: #ccc; border: 1px solid rgba(255,255,255,0.1);
   }
   .btn-pick:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
-  
-  /* 小号复制按钮 */
-  .btn-copy-sm {
-    background: rgba(46,213,115,0.15); color: #2ed573;
-    padding: 6px 14px; font-size: 12px; border-radius: 6px;
-    border: 1px solid rgba(46,213,115,0.3);
-  }
-  .btn-copy-sm:hover:not(:disabled) { background: rgba(46,213,115,0.25); }
 
   /* 推荐结果 */
   .recommend-box {
@@ -115,7 +107,7 @@
   
   .recommend-box h3 { 
     font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; 
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between;
   }
   .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; margin-bottom: 14px;}
   .recommend-nums strong { color: #f0c27f; }
@@ -162,7 +154,7 @@
     .status-bar { flex-direction: column; align-items: center; gap: 8px; }
     
     /* 手机端按钮布局：前两个一行，第三个占满一行 */
-    .btn-group button { flex: 1 1 45%; min-width: 120px; font-size: 13px;}
+    .btn-group button { flex: 1 1 45%; min-width: 110px; font-size: 13px;}
     .btn-group button:last-child { flex: 1 1 100%; }
 
     /* 号码球缩小，防止挤出屏幕 */
@@ -202,18 +194,17 @@
   </div>
 </div>
 
-<!-- 操作按钮 -->
+<!-- 操作按钮区（统一的智能复制按钮） -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
-  <button class="btn-pick" id="btnCopyDraw" disabled>📋 复制摇奖号</button>
+  <button class="btn-pick" id="btnCopyUnified" disabled>📋 复制当前号码</button>
 </div>
 
 <!-- 推荐结果 -->
 <div class="recommend-box" id="recommendBox">
   <h3>
     <span>▎模型推荐 · 唯一号码</span>
-    <button class="btn-copy-sm" id="btnCopyRecommend">📋 复制</button>
   </h3>
   <div class="recommend-nums" id="recommendNums"></div>
   
@@ -262,7 +253,7 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层（注入数学数据与玄学词汇）
+   2. 算法层
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -371,14 +362,13 @@ function computeScores(history) {
 }
 
 /* ================================================================
-   3. UI 层 & 复制逻辑
+   3. UI 层 & 统一复制逻辑
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
-const btnCopyDraw = document.getElementById('btnCopyDraw');
 const btnPick = document.getElementById('btnPick');
-const btnCopyRecommend = document.getElementById('btnCopyRecommend');
+const btnCopyUnified = document.getElementById('btnCopyUnified');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const reasonList = document.getElementById('reasonList');
@@ -393,6 +383,7 @@ let historyData = null;
 let modelResult = null;
 let isAnimating = false;
 let currentDrawResult = null; 
+let currentDisplayType = null; // 'draw' 或 'recommend'，记录当前舞台上展示的是什么
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -441,7 +432,8 @@ function playDraw() {
   isAnimating = true;
   btnDraw.disabled = true;
   btnPick.disabled = true;
-  btnCopyDraw.disabled = true; 
+  btnCopyUnified.disabled = true; 
+  btnCopyUnified.textContent = '📋 复制当前号码'; // 重置文案
   recommendBox.classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
@@ -465,6 +457,7 @@ function playDraw() {
     const finalBlue = randomInt(1, 16);
     
     currentDrawResult = { red: finalRed, blue: finalBlue };
+    currentDisplayType = 'draw'; // 标记当前展示的是摇奖
 
     finalRed.forEach((num, i) => {
       setTimeout(() => {
@@ -484,7 +477,8 @@ function playDraw() {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = false;
-      btnCopyDraw.disabled = false; 
+      btnCopyUnified.disabled = false; 
+      btnCopyUnified.textContent = '📋 复制摇奖号'; // 智能改文案
     }, finalRed.length * 180 + 700);
 
   }, 1200);
@@ -513,7 +507,9 @@ function showRecommend() {
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
   recommendBox.classList.add('show');
-  btnCopyDraw.disabled = true; 
+  currentDisplayType = 'recommend'; // 标记当前展示的是推荐
+  btnCopyUnified.disabled = false;
+  btnCopyUnified.textContent = '📋 复制推荐号'; // 智能改文案
 }
 
 async function init() {
@@ -565,18 +561,17 @@ btnPick.addEventListener('click', () => {
   showRecommend();
 });
 
-btnCopyDraw.addEventListener('click', () => {
-  if (!currentDrawResult) return;
-  const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
-  const bStr = String(currentDrawResult.blue).padStart(2, '0');
-  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已复制！');
-});
-
-btnCopyRecommend.addEventListener('click', () => {
-  if (!modelResult) return;
-  const rStr = modelResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
-  const bStr = String(modelResult.blue).padStart(2, '0');
-  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
+// 统一复制按钮的点击逻辑
+btnCopyUnified.addEventListener('click', () => {
+  if (currentDisplayType === 'draw' && currentDrawResult) {
+    const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
+    const bStr = String(currentDrawResult.blue).padStart(2, '0');
+    copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已复制！');
+  } else if (currentDisplayType === 'recommend' && modelResult) {
+    const rStr = modelResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
+    const bStr = String(modelResult.blue).padStart(2, '0');
+    copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
+  }
 });
 
 init();
