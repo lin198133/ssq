@@ -67,7 +67,7 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 按钮组 - 核心响应式调整 */
+  /* 按钮组 */
   .btn-group { 
     display: flex; 
     gap: 12px; 
@@ -78,7 +78,7 @@
     max-width: 620px;
   }
   .btn-group button {
-    flex: 1 1 0; /* 等分宽度 */
+    flex: 1 1 0; 
     min-width: 130px;
     padding: 12px 10px;
     font-size: 14px;
@@ -147,24 +147,17 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* =========================================
-     媒体查询：专门针对平板和手机端做优化
-     ========================================= */
+  /* 媒体查询 */
   @media (max-width: 600px) {
     .status-bar { flex-direction: column; align-items: center; gap: 8px; }
-    
-    /* 手机端按钮布局：前两个一行，第三个占满一行 */
     .btn-group button { flex: 1 1 45%; min-width: 110px; font-size: 13px;}
     .btn-group button:last-child { flex: 1 1 100%; }
-
-    /* 号码球缩小，防止挤出屏幕 */
     .ball { width: 44px; height: 44px; font-size: 18px; }
     .ball-row { gap: 6px; }
     .stage { padding: 20px 10px; }
   }
 
   @media (max-width: 380px) {
-    /* 特别小屏幕（如iPhone SE），按钮全部变成一行一个 */
     .btn-group button { flex: 1 1 100%; }
     .ball { width: 38px; height: 38px; font-size: 16px; }
     .ball-row { gap: 4px; }
@@ -194,7 +187,7 @@
   </div>
 </div>
 
-<!-- 操作按钮区（统一的智能复制按钮） -->
+<!-- 操作按钮区 -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
@@ -225,35 +218,91 @@
 
 <script>
 /* ================================================================
-   1. 数据层
+   1. 数据层 —— 多数据源自动切换版本（含源名称反馈）
    ================================================================ */
-const DATA_BASE = 'https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data';
+
+const DATA_SOURCES = [
+  {
+    name: '主源',
+    url: (year) => `https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/${year}.json`,
+    parse: (json) => (json.data && Array.isArray(json.data)) ? json.data : []
+  },
+  {
+    name: '备源 1',
+    url: (year) => `https://raw.githubusercontent.com/samuai0410/lottery/main/data/${year}.json`,
+    parse: (json) => Array.isArray(json) ? json : (json.data || [])
+  },
+  {
+    name: '备源 2 (代理)',
+    url: (year) => `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/${year}.json`)}`,
+    parse: (json) => (json.data && Array.isArray(json.data)) ? json.data : []
+  }
+];
+
+async function fetchDataFromSources(year) {
+  for (const source of DATA_SOURCES) {
+    try {
+      const url = source.url(year);
+      const res = await fetch(`${url}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      
+      const json = await res.json();
+      const data = source.parse(json);
+      
+      if (Array.isArray(data) && data.length > 0 && data[0].red && data[0].blue) {
+        console.log(`✅ 数据获取成功，来源: ${source.name} (${year})`);
+        // 核心改动：不仅返回数据，还返回当前使用的源名称
+        return { data, sourceName: source.name };
+      }
+    } catch (e) {
+      console.warn(`⚠️ 数据源 "${source.name}" 获取 ${year} 年数据失败，尝试下一个...`, e.message);
+    }
+  }
+  throw new Error(`所有数据源均无法获取 ${year} 年的数据`);
+}
 
 async function fetchRecent100() {
   const currentYear = new Date().getFullYear();
   const years = [currentYear, currentYear - 1];
   let all = [];
+  let usedSources = new Set(); // 用来收集本次用到了哪些源
 
   for (const y of years) {
     try {
-      const res = await fetch(`${DATA_BASE}/${y}.json?t=${Date.now()}`);
-      if (!res.ok) continue;
-      const json = await res.json();
-      if (json.data && Array.isArray(json.data)) {
-        all = all.concat(json.data.map(d => ({ code: d.code, date: d.date, red: d.red, blue: d.blue })));
-      }
-    } catch (e) { }
+      // 接收返回的对象
+      const result = await fetchDataFromSources(y);
+      const yearData = result.data;
+      usedSources.add(result.sourceName); 
+      
+      const normalized = yearData.map(d => ({
+        code: d.code || d.id || String(d.issue || ''),
+        red: d.red || (typeof d.redBalls === 'string' ? d.redBalls.split(',').map(Number) : d.redBalls),
+        blue: d.blue || d.blueBall || Number(d.blueBall),
+        date: d.date || d.openTime || ''
+      }));
+      
+      all = all.concat(normalized);
+    } catch (e) {
+      console.error(`⚠️ 获取 ${y} 年数据时所有源均失败:`, e.message);
+    }
   }
 
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
   const recent = all.slice(0, 100).reverse();
 
-  if (recent.length < 30) throw new Error(`仅获取到 ${recent.length} 期，数据不足`);
-  return recent;
+  if (recent.length < 30) {
+    throw new Error(`仅获取到 ${recent.length} 期数据，不足 30 期，无法计算`);
+  }
+  
+  // 把用到的源拼成字符串返回（比如 "主源" 或 "主源 + 备源 1"）
+  return { 
+    data: recent, 
+    sourceInfo: Array.from(usedSources).join(' + ') 
+  };
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层 (完全不变)
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -383,7 +432,7 @@ let historyData = null;
 let modelResult = null;
 let isAnimating = false;
 let currentDrawResult = null; 
-let currentDisplayType = null; // 'draw' 或 'recommend'，记录当前舞台上展示的是什么
+let currentDisplayType = null; 
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -433,7 +482,7 @@ function playDraw() {
   btnDraw.disabled = true;
   btnPick.disabled = true;
   btnCopyUnified.disabled = true; 
-  btnCopyUnified.textContent = '📋 复制当前号码'; // 重置文案
+  btnCopyUnified.textContent = '📋 复制当前号码'; 
   recommendBox.classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
@@ -457,7 +506,7 @@ function playDraw() {
     const finalBlue = randomInt(1, 16);
     
     currentDrawResult = { red: finalRed, blue: finalBlue };
-    currentDisplayType = 'draw'; // 标记当前展示的是摇奖
+    currentDisplayType = 'draw'; 
 
     finalRed.forEach((num, i) => {
       setTimeout(() => {
@@ -478,7 +527,7 @@ function playDraw() {
       btnDraw.disabled = false;
       btnPick.disabled = false;
       btnCopyUnified.disabled = false; 
-      btnCopyUnified.textContent = '📋 复制摇奖号'; // 智能改文案
+      btnCopyUnified.textContent = '📋 复制摇奖号'; 
     }, finalRed.length * 180 + 700);
 
   }, 1200);
@@ -507,9 +556,9 @@ function showRecommend() {
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
   recommendBox.classList.add('show');
-  currentDisplayType = 'recommend'; // 标记当前展示的是推荐
+  currentDisplayType = 'recommend'; 
   btnCopyUnified.disabled = false;
-  btnCopyUnified.textContent = '📋 复制推荐号'; // 智能改文案
+  btnCopyUnified.textContent = '📋 复制推荐号'; 
 }
 
 async function init() {
@@ -517,9 +566,13 @@ async function init() {
   statusData.textContent = '正在获取近 100 期数据…';
 
   try {
-    historyData = await fetchRecent100();
+    // 接收包含源信息的结果
+    const fetchResult = await fetchRecent100();
+    historyData = fetchResult.data; 
+    
     dotData.className = 'dot ok';
-    statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}）`;
+    // 在状态栏中显示数据源
+    statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}） | 源: ${fetchResult.sourceInfo}`;
 
     statusAlgo.textContent = '正在计算加权评分…';
     modelResult = computeScores(historyData);
@@ -561,7 +614,6 @@ btnPick.addEventListener('click', () => {
   showRecommend();
 });
 
-// 统一复制按钮的点击逻辑
 btnCopyUnified.addEventListener('click', () => {
   if (currentDisplayType === 'draw' && currentDrawResult) {
     const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
