@@ -18,7 +18,6 @@
        -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .subtitle { font-size: 12px; color: #7a7490; margin: 6px 0 24px; }
 
-  /* 状态栏 */
   .status-bar {
     display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
     font-size: 12px; color: #8a84a0; margin-bottom: 20px;
@@ -28,7 +27,6 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
-  /* 号码展示区 */
   .stage {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
@@ -67,7 +65,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 按钮 */
   .btn-group { display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center; }
   button {
     padding: 12px 28px; border-radius: 12px; border: none;
@@ -85,7 +82,6 @@
   }
   .btn-pick:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
 
-  /* 推荐结果 */
   .recommend-box {
     width: 100%; max-width: 620px; background: rgba(46,213,115,0.05);
     border: 1px solid rgba(46,213,115,0.18); border-radius: 16px;
@@ -97,7 +93,6 @@
   .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; }
   .recommend-nums strong { color: #f0c27f; }
 
-  /* 数据统计 */
   .stats-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.025);
     border-radius: 16px; padding: 16px 18px; font-size: 12px; color: #7a7490; line-height: 1.8;
@@ -105,6 +100,74 @@
   .stats-panel .tag {
     display: inline-block; background: rgba(255,255,255,0.06); border-radius: 6px;
     padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 11px; color: #a09ab8;
+  }
+
+  /* ===== 底部说明面板 ===== */
+  .explain-panel {
+    width: 100%; max-width: 620px; margin-top: 22px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 20px 22px;
+    font-size: 12.5px; color: #9a94b0; line-height: 1.95;
+  }
+  .explain-panel h3 { font-size: 14px; color: #d0cce0; margin-bottom: 4px; letter-spacing: 1px; }
+  .explain-panel .intro { font-size: 12px; color: #7a7490; margin-bottom: 16px; }
+  .explain-panel .section-title {
+    font-size: 12px; color: #f0c27f; margin: 16px 0 8px; letter-spacing: 1px; font-weight: 600;
+  }
+  .explain-panel .section-title.blue { color: #74b9ff; }
+  .reason-item { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+  .reason-item .pct {
+    flex-shrink: 0; display: inline-block; min-width: 42px; text-align: center;
+    background: rgba(240,194,127,0.12); color: #f0c27f;
+    border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 600;
+  }
+  .reason-item .pct.b { background: rgba(116,185,255,0.12); color: #74b9ff; }
+  .reason-item .txt { color: #a8a2c0; }
+  .reason-item .txt b { color: #d0cce0; font-weight: 600; }
+  .explain-panel .footnote {
+    margin-top: 18px; padding-top: 14px;
+    border-top: 1px dashed rgba(255,255,255,0.08);
+    font-size: 12px; color: #7a7490; line-height: 1.9;
+  }
+  .explain-panel .footnote b { color: #fc5c7d; }
+
+  /* ===== 本次推荐理由（动态） ===== */
+  .current-reason {
+    background: rgba(46,213,115,0.06);
+    border: 1px solid rgba(46,213,115,0.18);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+  }
+  .current-reason .cr-placeholder { color: #6a6480; font-size: 12.5px; line-height: 1.8; }
+  .current-reason .cr-head {
+    color: #2ed573; font-size: 12px; margin-bottom: 10px; letter-spacing: 1px; font-weight: 600;
+  }
+  .current-reason .cr-nums {
+    font-size: 14px; color: #f0c27f; font-variant-numeric: tabular-nums;
+    margin-bottom: 14px; font-weight: 600; line-height: 1.8;
+  }
+  .current-reason .cr-item {
+    display: flex; gap: 8px; align-items: baseline;
+    margin-bottom: 9px; font-size: 12.5px; line-height: 1.7;
+  }
+  .current-reason .cr-item .cr-num {
+    flex-shrink: 0; display: inline-block; min-width: 36px; text-align: center;
+    border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .current-reason .cr-item .cr-num.r { background: rgba(252,92,125,0.15); color: #ff8fa8; }
+  .current-reason .cr-item .cr-num.b { background: rgba(116,185,255,0.15); color: #74b9ff; }
+  .current-reason .cr-item .cr-txt { color: #a8a2c0; }
+  .current-reason .cr-item .cr-txt b { color: #d0cce0; font-weight: 600; }
+  .current-reason .cr-item .cr-rank {
+    flex-shrink: 0; font-size: 11px; color: #5a5470; margin-left: auto; white-space: nowrap;
+  }
+  .current-reason .cr-summary {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed rgba(255,255,255,0.08);
+    font-size: 12px; color: #7a7490; line-height: 1.8;
   }
 
   .toast {
@@ -126,7 +189,6 @@
   <span><i class="dot" id="dotAlgo"></i><span id="statusAlgo">算法待命</span></span>
 </div>
 
-<!-- 摇奖舞台 -->
 <div class="stage">
   <div class="label">红球 · 1–33 选 6</div>
   <div class="ball-row" id="redRow">
@@ -139,80 +201,86 @@
   </div>
 </div>
 
-<!-- 操作按钮 -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
 </div>
 
-<!-- 推荐结果 -->
 <div class="recommend-box" id="recommendBox">
   <h3>▎模型推荐 · 唯一号码</h3>
   <div class="recommend-nums" id="recommendNums"></div>
 </div>
 
-<!-- 统计面板 -->
 <div class="stats-panel" id="statsPanel">
   <div style="margin-bottom:6px;color:#9a94b0;">▎数据概览</div>
   <div id="statsContent">尚未加载数据。</div>
+</div>
+
+<!-- ===== 页面底部：本次推荐理由（动态）+ 总体逻辑（静态） ===== -->
+<div class="explain-panel">
+
+  <!-- 动态区块：本次推荐具体理由 -->
+  <div class="current-reason" id="currentReasonBox">
+    <div class="cr-placeholder">💡 点击上方「🧠 推荐唯一号码」后，这里会显示本次号码的具体入选理由。</div>
+  </div>
+
+  <!-- 静态区块：总体运算逻辑 -->
+  <h3>📖 推荐号码是怎么来的？</h3>
+  <p class="intro">给 33 个红球、16 个蓝球挨个打分，分数最高的组合就是推荐号码。打分看下面几个角度，权重加起来 100%。</p>
+
+  <div class="section-title">🔴 红球（选 6 个）</div>
+  <div class="reason-item"><span class="pct">25%</span><span class="txt"><b>近期热度</b> —— 最近 20 期谁出得多，谁分高。看的是"最近手热不热"。</span></div>
+  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>中期热度</b> —— 最近 50 期谁出得稳，谁分高。防止只看眼前被偶然爆冷忽悠。</span></div>
+  <div class="reason-item"><span class="pct">15%</span><span class="txt"><b>长期热度</b> —— 150 期里总共出了多少次。长期常客，作为基准参考。</span></div>
+  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>遗漏价值</b> —— 多久没出了。憋得越久分越高，赌它"该出了"。</span></div>
+  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>连带关系</b> —— 上期出了某个号后，下期哪些号常跟着出。看号码之间的"朋友圈"。</span></div>
+
+  <div class="section-title blue">🔵 蓝球（选 1 个）</div>
+  <div class="reason-item"><span class="pct b">35%</span><span class="txt"><b>近期热度</b> —— 最近 20 期谁最常出。</span></div>
+  <div class="reason-item"><span class="pct b">25%</span><span class="txt"><b>长期热度</b> —— 150 期里谁是老常客。</span></div>
+  <div class="reason-item"><span class="pct b">40%</span><span class="txt"><b>遗漏价值</b> —— 谁憋得最久。蓝球只有 16 个号，憋久了更值得关注，所以权重拉高。</span></div>
+
+  <div class="footnote">
+    <b>一句大实话：</b>这个模型不是在"预测未来"，而是把「追热」「补冷」「看连带」三种民间思路量化后加权打分。双色球每期开奖都是独立随机事件，历史数据对下一期没有任何因果影响，打分<b>不会提高中奖概率</b>。摇奖按钮是纯随机演示，和推荐号码完全独立。所有内容仅供娱乐参考，理性购彩。
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================================================================
-   1. 数据层：从 GitHub 开源仓库获取最新 150 期真实开奖数据
-   数据源：wangdaodao/DoubleColorBall（2003–2026，按年 JSON）
+   1. 数据层
    ================================================================ */
 const DATA_BASE = 'https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data';
-const TARGET_PERIODS = 150; // 目标样本期数
+const TARGET_PERIODS = 150;
 
 async function fetchRecent150() {
   const currentYear = new Date().getFullYear();
-  // 取最近三年，确保能覆盖到最新 150 期（双色球每年约 150 期）
   const years = [currentYear, currentYear - 1, currentYear - 2];
   let all = [];
-
   for (const y of years) {
     try {
       const res = await fetch(`${DATA_BASE}/${y}.json?t=${Date.now()}`);
       if (!res.ok) continue;
       const json = await res.json();
       if (json.data && Array.isArray(json.data)) {
-        // 统一字段名：red / blue
-        const normalized = json.data.map(d => ({
-          code: d.code,
-          date: d.date,
-          red: d.red,
-          blue: d.blue
-        }));
-        all = all.concat(normalized);
+        all = all.concat(json.data.map(d => ({ code: d.code, date: d.date, red: d.red, blue: d.blue })));
       }
-    } catch (e) { /* 某年失败则跳过 */ }
+    } catch (e) { /* skip */ }
   }
-
-  // 按期号降序，取最近 150 期，再反转为时间正序（旧→新）
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
   const recent = all.slice(0, TARGET_PERIODS).reverse();
-
-  if (recent.length < 100) {
-    throw new Error(`仅获取到 ${recent.length} 期，数据不足（目标 ${TARGET_PERIODS} 期）`);
-  }
+  if (recent.length < 100) throw new Error(`仅获取到 ${recent.length} 期，数据不足（目标 ${TARGET_PERIODS} 期）`);
   return recent;
 }
 
 /* ================================================================
-   2. 算法层：多因子加权评分，选出唯一号码
-   因子：短期频率(25%) + 中期频率(20%) + 全期频率(15%)
-        + 遗漏价值(20%) + 转移倾向(20%)
-   所有得分归一化后加权，取 TOP6 红球 + TOP1 蓝球。
-   全程确定性计算，无随机步骤，因此每次推荐结果唯一且可复现。
+   2. 算法层：返回每个号码的详细统计，供生成具体理由
    ================================================================ */
 function computeScores(history) {
-  const n = history.length; // 约 150
-  const shortW = 20, midW = 50; // 短期窗口 / 中期窗口（保持不变）
+  const n = history.length;
+  const shortW = 20, midW = 50;
 
-  // ---------- 2.1 频率统计 ----------
   const redFreqAll = new Array(34).fill(0);
   const blueFreqAll = new Array(17).fill(0);
   const redFreqShort = new Array(34).fill(0);
@@ -224,29 +292,22 @@ function computeScores(history) {
     blueFreqAll[d.blue]++; if (i >= n - shortW) blueFreqShort[d.blue]++;
   });
 
-  // ---------- 2.2 遗漏值 ----------
   const redOmission = new Array(34).fill(n);
   const blueOmission = new Array(17).fill(n);
-  // 从最近一期往前扫描，首次遇到某号码时的反向距离即为“当前遗漏”
   for (let i = n - 1; i >= 0; i--) {
     history[i].red.forEach(r => { if (redOmission[r] === n) redOmission[r] = n - 1 - i; });
     if (blueOmission[history[i].blue] === n) blueOmission[history[i].blue] = n - 1 - i;
   }
 
-  // ---------- 2.3 一阶转移倾向（红球） ----------
-  // 对每个号码 x，统计“上一期出现了某个号码 y，下一期出现 x”的频率
-  const redTransitionIn = new Array(34).fill(0); // 被转移进入的次数
+  const redTransitionIn = new Array(34).fill(0);
   let transitionDenom = 0;
   for (let i = 0; i < n - 1; i++) {
     const prev = new Set(history[i].red);
-    history[i + 1].red.forEach(r => {
-      if (prev.size > 0) redTransitionIn[r]++;
-    });
+    history[i + 1].red.forEach(r => { if (prev.size > 0) redTransitionIn[r]++; });
     transitionDenom++;
   }
   const redTransitionScore = redTransitionIn.map(c => transitionDenom ? c / transitionDenom : 0);
 
-  // ---------- 2.4 归一化 + 加权 ----------
   const norm = (arr, len) => {
     const max = Math.max(...arr.slice(1, len));
     return arr.map((v, i) => i === 0 ? 0 : (max > 0 ? v / max : 0));
@@ -258,38 +319,43 @@ function computeScores(history) {
   const rOmiN = norm(redOmission, 34);
   const rTransN = norm(redTransitionScore, 34);
 
-  const redScores = [];
+  const redDetails = [];
   for (let r = 1; r <= 33; r++) {
-    const s = 0.25 * rShortN[r] + 0.20 * rMidN[r] + 0.15 * rAllN[r]
-            + 0.20 * rOmiN[r] + 0.20 * rTransN[r];
-    redScores.push({ num: r, score: s });
+    const ws = 0.25 * rShortN[r], wm = 0.20 * rMidN[r], wa = 0.15 * rAllN[r],
+          wo = 0.20 * rOmiN[r], wt = 0.20 * rTransN[r];
+    redDetails.push({
+      num: r, score: ws + wm + wa + wo + wt,
+      raw: { short: redFreqShort[r], mid: redFreqMid[r], all: redFreqAll[r], omi: redOmission[r] },
+      weighted: { short: ws, mid: wm, all: wa, omi: wo, trans: wt }
+    });
   }
+  redDetails.sort((a, b) => b.score - a.score || a.num - b.num);
+  redDetails.forEach((d, i) => d.rank = i + 1);
 
   const bAllN = norm(blueFreqAll, 17);
   const bShortN = norm(blueFreqShort, 17);
   const bOmiN = norm(blueOmission, 17);
 
-  const blueScores = [];
+  const blueDetails = [];
   for (let b = 1; b <= 16; b++) {
-    const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
-    blueScores.push({ num: b, score: s });
+    const ws = 0.35 * bShortN[b], wa = 0.25 * bAllN[b], wo = 0.40 * bOmiN[b];
+    blueDetails.push({
+      num: b, score: ws + wa + wo,
+      raw: { short: blueFreqShort[b], all: blueFreqAll[b], omi: blueOmission[b] },
+      weighted: { short: ws, all: wa, omi: wo }
+    });
   }
+  blueDetails.sort((a, b) => b.score - a.score || a.num - b.num);
+  blueDetails.forEach((d, i) => d.rank = i + 1);
 
-  // ---------- 2.5 选取唯一结果 ----------
-  redScores.sort((a, b) => b.score - a.score || a.num - b.num);
-  const topRed = redScores.slice(0, 6).map(x => x.num).sort((a, b) => a - b);
-
-  blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
-  const topBlue = blueScores[0].num;
-
-  // 附带统计信息供面板展示
-  const hotRed = redScores.slice(0, 5).map(x => x.num);
-  const coldRed = [...redScores].sort((a, b) => a.score - b.score).slice(0, 5).map(x => x.num);
+  const topRed = redDetails.slice(0, 6).map(d => d.num).sort((a, b) => a - b);
+  const topBlue = blueDetails[0].num;
+  const hotRed = redDetails.slice(0, 5).map(d => d.num);
+  const coldRed = [...redDetails].sort((a, b) => a.score - b.score).slice(0, 5).map(d => d.num);
 
   return {
-    red: topRed,
-    blue: topBlue,
-    redScores, blueScores,
+    red: topRed, blue: topBlue,
+    redDetails, blueDetails,
     hotRed, coldRed,
     totalPeriods: n,
     latestCode: history[n - 1].code
@@ -297,7 +363,40 @@ function computeScores(history) {
 }
 
 /* ================================================================
-   3. UI 层：摇奖动画 + 推荐展示
+   3. 理由生成：找出每个入选号码贡献最大的 1~2 个因子
+   ================================================================ */
+function buildRedReason(d) {
+  const parts = [];
+  if (d.weighted.short > 0.04 && d.raw.short > 0)
+    parts.push({ w: d.weighted.short, text: `近20期出${d.raw.short}次，近期活跃` });
+  if (d.weighted.mid > 0.04 && d.raw.mid > 0)
+    parts.push({ w: d.weighted.mid, text: `近50期出${d.raw.mid}次，中期走势稳` });
+  if (d.weighted.all > 0.04 && d.raw.all > 0)
+    parts.push({ w: d.weighted.all, text: `150期累计出${d.raw.all}次，长期常客` });
+  if (d.weighted.omi > 0.04)
+    parts.push({ w: d.weighted.omi, text: d.raw.omi === 0 ? '最近一期刚出' : `已遗漏${d.raw.omi}期，冷号回补信号强` });
+  if (d.weighted.trans > 0.04)
+    parts.push({ w: d.weighted.trans, text: '历史连带关系强' });
+  parts.sort((a, b) => b.w - a.w);
+  const picked = parts.slice(0, 2).map(p => p.text);
+  return picked.length ? picked.join('；') : '各因子表现均衡';
+}
+
+function buildBlueReason(d) {
+  const parts = [];
+  if (d.weighted.omi > 0.04)
+    parts.push({ w: d.weighted.omi, text: d.raw.omi === 0 ? '最近一期刚出' : `已遗漏${d.raw.omi}期，憋得最久` });
+  if (d.weighted.short > 0.04 && d.raw.short > 0)
+    parts.push({ w: d.weighted.short, text: `近20期出${d.raw.short}次，近期活跃` });
+  if (d.weighted.all > 0.04 && d.raw.all > 0)
+    parts.push({ w: d.weighted.all, text: `150期累计出${d.raw.all}次，长期常客` });
+  parts.sort((a, b) => b.w - a.w);
+  const picked = parts.slice(0, 2).map(p => p.text);
+  return picked.length ? picked.join('；') : '各因子表现均衡';
+}
+
+/* ================================================================
+   4. UI 层
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
@@ -311,6 +410,7 @@ const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
+const currentReasonBox = document.getElementById('currentReasonBox');
 
 let historyData = null;
 let modelResult = null;
@@ -322,12 +422,7 @@ function toast(msg) {
   clearTimeout(toastEl._t);
   toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
-
-function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-// Fisher–Yates 洗牌，保证不重复
+function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function shuffleTake(arr, count) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -336,29 +431,23 @@ function shuffleTake(arr, count) {
   }
   return a.slice(0, count);
 }
-
 function setBall(el, num, cls) {
   el.textContent = String(num).padStart(2, '0');
   el.className = `ball ${cls}`;
 }
 
-// 摇奖动画：滚动 → 逐个揭晓
 function playDraw() {
   if (isAnimating) return;
   isAnimating = true;
-  btnDraw.disabled = true;
-  btnPick.disabled = true;
+  btnDraw.disabled = true; btnPick.disabled = true;
   recommendBox.classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
   const blueBall = blueRow.querySelector('.ball');
 
-  // 阶段一：全部抖动
   redBalls.forEach(b => { b.classList.add('rolling'); b.textContent = '??'; });
-  blueBall.classList.add('rolling');
-  blueBall.textContent = '??';
+  blueBall.classList.add('rolling'); blueBall.textContent = '??';
 
-  // 阶段二：每 100ms 变换随机数字，持续约 1.2s
   const rollTimer = setInterval(() => {
     redBalls.forEach(b => { b.textContent = String(randomInt(1, 33)).padStart(2, '0'); });
     blueBall.textContent = String(randomInt(1, 16)).padStart(2, '0');
@@ -369,12 +458,9 @@ function playDraw() {
     redBalls.forEach(b => b.classList.remove('rolling'));
     blueBall.classList.remove('rolling');
 
-    // 生成最终结果（随机摇奖，与推荐独立）
-    const finalRed = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6)
-      .sort((a, b) => a - b);
+    const finalRed = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6).sort((a, b) => a - b);
     const finalBlue = randomInt(1, 16);
 
-    // 阶段三：逐个揭晓红球
     finalRed.forEach((num, i) => {
       setTimeout(() => {
         setBall(redBalls[i], num, 'red');
@@ -383,41 +469,65 @@ function playDraw() {
       }, i * 180);
     });
 
-    // 蓝球最后揭晓
     setTimeout(() => {
       setBall(blueBall, finalBlue, 'blue');
       blueBall.classList.add('reveal');
       setTimeout(() => blueBall.classList.remove('reveal'), 400);
     }, finalRed.length * 180 + 250);
 
-    // 动画结束，恢复按钮
     setTimeout(() => {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = !modelResult;
     }, finalRed.length * 180 + 700);
-
   }, 1200);
 }
 
-// 展示推荐号码
 function showRecommend() {
   if (!modelResult) { toast('模型尚未就绪'); return; }
-  const { red, blue } = modelResult;
+  const { red, blue, redDetails, blueDetails, totalPeriods } = modelResult;
+
+  // 上方推荐号码
   recommendNums.innerHTML =
     `红球：<strong>${red.map(n => String(n).padStart(2, '0')).join(' · ')}</strong><br>` +
     `蓝球：<strong>${String(blue).padStart(2, '0')}</strong>`;
-
-  // 同步把推荐号码填入舞台，方便直观查看
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => setBall(redBalls[i], num, 'red'));
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
-
   recommendBox.classList.add('show');
+
+  // ===== 底部：本次推荐逐条理由 =====
+  const redMap = new Map(redDetails.map(d => [d.num, d]));
+  const blueMap = new Map(blueDetails.map(d => [d.num, d]));
+
+  let html = `<div class="cr-head">🎯 本次推荐号码的理由（样本 ${totalPeriods} 期）</div>`;
+  html += `<div class="cr-nums">红球：${red.map(n => String(n).padStart(2, '0')).join(' · ')}　｜　蓝球：${String(blue).padStart(2, '0')}</div>`;
+
+  red.forEach(num => {
+    const d = redMap.get(num);
+    html += `<div class="cr-item">
+      <span class="cr-num r">${String(num).padStart(2, '0')}</span>
+      <span class="cr-txt">${buildRedReason(d)}</span>
+      <span class="cr-rank">红球第 ${d.rank} 名</span>
+    </div>`;
+  });
+
+  const bd = blueMap.get(blue);
+  html += `<div class="cr-item">
+    <span class="cr-num b">${String(blue).padStart(2, '0')}</span>
+    <span class="cr-txt">${buildBlueReason(bd)}</span>
+    <span class="cr-rank">蓝球第 ${bd.rank} 名</span>
+  </div>`;
+
+  html += `<div class="cr-summary">
+    一句话：这 6 个红球是 33 个号里综合分最高的 6 个，蓝球是 16 个里综合分最高的 1 个。每行末尾标注了它在同类号码中的综合分排名。
+  </div>`;
+
+  currentReasonBox.innerHTML = html;
 }
 
 /* ================================================================
-   4. 初始化
+   5. 初始化
    ================================================================ */
 async function init() {
   dotData.className = 'dot';
@@ -428,18 +538,15 @@ async function init() {
     dotData.className = 'dot ok';
     statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}）`;
 
-    // 计算模型
     statusAlgo.textContent = '正在计算加权评分…';
     modelResult = computeScores(historyData);
 
     dotAlgo.className = 'dot ok';
     statusAlgo.textContent = `模型就绪 · ${modelResult.totalPeriods} 期评分`;
 
-    // 按钮解锁
     btnDraw.disabled = false;
     btnPick.disabled = false;
 
-    // 统计面板
     statsContent.innerHTML = `
       <span class="tag">样本 ${modelResult.totalPeriods} 期</span>
       <span class="tag">最新期号 ${modelResult.latestCode}</span>
@@ -452,7 +559,6 @@ async function init() {
       <br>
       <span style="font-size:11px;color:#5a5470;">评分因子：短期频率 25% · 中期频率 20% · 全期频率 15% · 遗漏价值 20% · 一阶转移倾向 20%</span>
     `;
-
   } catch (e) {
     dotData.className = 'dot err';
     statusData.textContent = '数据获取失败：' + e.message;
@@ -463,16 +569,12 @@ async function init() {
   }
 }
 
-/* ================================================================
-   5. 事件绑定
-   ================================================================ */
 btnDraw.addEventListener('click', playDraw);
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
 });
 
-/* 启动 */
 init();
 </script>
 </body>
