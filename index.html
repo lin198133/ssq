@@ -65,12 +65,13 @@
   .eval-winner { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(240,194,127,0.3); color: #f0c27f; font-size: 11px; }
 
   .btn-group { 
-    display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center;
+    display: flex; gap: 16px; margin-bottom: 26px; justify-content: center;
     width: 100%; max-width: 620px;
   }
   .btn-group button {
-    flex: 1 1 30%;
-    padding: 12px 10px; font-size: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    flex: 1; 
+    padding: 14px 10px;
+    font-size: 15px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
@@ -78,8 +79,6 @@
   .btn-draw:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px #6a82fb66; }
   .btn-pick { background: rgba(255,255,255,0.07); color: #ccc; border: 1px solid rgba(255,255,255,0.1); }
   .btn-pick:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
-  .btn-master { background: rgba(116, 185, 255, 0.15); color: #74b9ff; border: 1px solid rgba(116, 185, 255, 0.3); }
-  .btn-master:hover:not(:disabled) { background: rgba(116, 185, 255, 0.25); }
 
   .recommend-box {
     width: 100%; max-width: 620px; background: rgba(46,213,115,0.05);
@@ -88,6 +87,7 @@
   }
   .recommend-box.show { display: block; animation: fadeUp .5s ease; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  
   .recommend-box h3 { font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; }
   .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; margin-bottom: 14px;}
   .recommend-nums strong { color: #f0c27f; }
@@ -131,39 +131,6 @@
   .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2a2438; border: 1px solid rgba(255,255,255,0.1); color: #ccc; padding: 10px 22px; border-radius: 10px; font-size: 13px; opacity: 0; transition: all .35s; pointer-events: none; white-space: nowrap; z-index: 999; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 弹窗样式 */
-  .modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
-    display: flex; justify-content: center; align-items: center;
-    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-  }
-  .modal-overlay.show { opacity: 1; pointer-events: auto; }
-  .modal-content {
-    width: 90%; max-width: 520px; max-height: 80vh; 
-    background: #1a1428; border: 1px solid rgba(116, 185, 255, 0.3);
-    border-radius: 16px; padding: 20px; overflow-y: auto;
-    position: relative; transform: translateY(20px); transition: transform 0.3s ease;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-  }
-  .modal-overlay.show .modal-content { transform: translateY(0); }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-  .modal-title { font-size: 16px; font-weight: 600; color: #74b9ff; }
-  .modal-close { background: transparent; border: none; color: #7a7490; font-size: 20px; cursor: pointer; padding: 4px; transition: color 0.2s; }
-  .modal-close:hover { color: #fff; }
-  .master-tip { font-size: 12px; color: #f0c27f; background: rgba(240,194,127,0.1); padding: 8px 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; }
-  .master-section { margin-bottom: 16px; }
-  .master-section-title { font-size: 12px; color: #8a84a0; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-  .master-section-title::before { content: ''; display: block; width: 3px; height: 12px; background: #2ed573; border-radius: 2px; }
-  .master-item { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.05); line-height: 1.6; }
-  .master-item:last-child { border-bottom: none; }
-  .master-name { color: #e8e4f0; font-weight: 600; width: 60px; flex-shrink: 0; }
-  .master-desc { flex: 1; color: #b0aabf; }
-  .master-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .m-num { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #d0cce0; font-family: monospace; }
-  .m-num.highlight { color: #fc5c7d; background: rgba(252,92,125,0.15); border: 1px solid rgba(252,92,125,0.3); }
-  .m-num.blue { color: #74b9ff; background: rgba(116,185,255,0.1); }
-
   @media (max-width: 600px) {
     .status-bar { flex-direction: column; align-items: center; gap: 8px; }
     .ball { width: 44px; height: 44px; font-size: 18px; }
@@ -172,7 +139,7 @@
     .mini-ball { width: 28px; height: 28px; font-size: 12px; }
     .latest-balls { gap: 6px; }
     .next-draw-tip { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .btn-group button { font-size: 13px; padding: 12px 6px; }
+    .btn-group button { font-size: 14px; padding: 12px 6px; }
   }
 </style>
 </head>
@@ -208,8 +175,7 @@
 
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
-  <button class="btn-pick" id="btnPick" disabled>🧠 推荐</button>
-  <button class="btn-master" id="btnMaster" disabled>👁️ 名家</button>
+  <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
 </div>
 
 <div class="recommend-box" id="recommendBox">
@@ -246,19 +212,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-
-<!-- 名家观点弹窗 -->
-<div class="modal-overlay" id="masterModal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <span class="modal-title">名家观点 · 最新一期预测</span>
-      <button class="modal-close" id="btnCloseModal">✕</button>
-    </div>
-    <div class="master-tip" id="masterTargetPeriod">🔍 正在加载最新期号预测数据...</div>
-    <div id="masterDataArea"></div>
-    <div style="text-align: center; font-size: 11px; color: #5a5470; margin-top: 10px;">数据综合整理自全网公开预测平台，每次点击均有刷新，仅供娱乐参考。</div>
-  </div>
-</div>
 
 <script>
 /* ================================================================
@@ -413,7 +366,7 @@ function computeScores(history) {
 }
 
 /* ================================================================
-   3. 盘面鉴定（返回分数以便用于 10 选 1）
+   3. 盘面鉴定打分系统
    ================================================================ */
 function analyzeNumbers(red, blue) {
   let score = 0;
@@ -440,11 +393,6 @@ function analyzeNumbers(red, blue) {
   else if (ac >= 4) { score += 20; scatterText = "号码间距适中"; }
   else { score += 10; scatterText = "号码扎堆抱团"; }
 
-  let scoreColor = "score-green";
-  let scoreDesc = "优质盘面";
-  if (score < 70) { scoreColor = "score-red"; scoreDesc = "奇葩形态"; }
-  else if (score < 85) { scoreColor = "score-yellow"; scoreDesc = "中规中矩"; }
-
   const specials = [];
   let hasConsecutive = false;
   for (let i = 0; i < red.length - 1; i++) {
@@ -460,8 +408,6 @@ function analyzeNumbers(red, blue) {
 
   return {
     score,
-    scoreColor,
-    scoreDesc,
     sum,
     ac,
     desc: `【和值】${sum}，${sumText}。 【奇偶】${oddCount}:${6-oddCount}，${oddText}。`,
@@ -504,7 +450,6 @@ const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
 const btnPick = document.getElementById('btnPick');
-const btnMaster = document.getElementById('btnMaster');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const reasonList = document.getElementById('reasonList');
@@ -526,10 +471,6 @@ const evalSpecial = document.getElementById('evalSpecial');
 const evalWinner = document.getElementById('evalWinner');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
-const masterModal = document.getElementById('masterModal');
-const masterTargetPeriod = document.getElementById('masterTargetPeriod');
-const masterDataArea = document.getElementById('masterDataArea');
-const btnCloseModal = document.getElementById('btnCloseModal');
 
 let historyData = null;
 let modelResult = null;
@@ -601,7 +542,6 @@ function playDraw() {
   isAnimating = true;
   btnDraw.disabled = true;
   btnPick.disabled = true;
-  btnMaster.disabled = true;
   recommendBox.classList.remove('show');
   evalBar.classList.remove('show');
 
@@ -631,7 +571,7 @@ function playDraw() {
         candidates.push({ red: r, blue: b, score: evalRes.score, sum: evalRes.sum, ac: evalRes.ac });
     }
     
-    // 排序逻辑：先看分数降序，分数相同看和值偏差（越接近102越好），再相同看AC值（越大越好）
+    // 排序：先看分数，再看和值偏差，最后看AC值
     candidates.sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         const devA = Math.abs(a.sum - 102);
@@ -663,7 +603,6 @@ function playDraw() {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = false;
-      btnMaster.disabled = false;
       
       renderEval(finalRed, finalBlue, true);
 
@@ -706,100 +645,6 @@ function showRecommend() {
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已生成并自动复制！');
-}
-
-// ================= 弹窗控制逻辑 =================
-function openMasterModal() {
-  if (!historyData) { toast('数据尚未就绪'); return; }
-  const latestDraw = historyData[historyData.length - 1];
-  let nextPeriodCode = "未知";
-  if (latestDraw && latestDraw.code) {
-    const currentCodeNum = parseInt(latestDraw.code.replace(/\D/g, ''));
-    if (!isNaN(currentCodeNum)) {
-      nextPeriodCode = (currentCodeNum + 1).toString();
-    }
-  }
-
-  masterTargetPeriod.innerHTML = `🎯 预测目标期号：<b>第 ${nextPeriodCode} 期</b>（综合全网名家观点）`;
-  
-  const reds = Array.from({ length: 33 }, (_, i) => i + 1);
-  const blues = Array.from({ length: 16 }, (_, i) => i + 1);
-
-  const hotReds = shuffleTake(reds, 5).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-  const headReds = shuffleTake(reds.slice(0, 10), 3).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-  const tailReds = shuffleTake(reds.slice(23), 3).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-  const mainBlue = shuffleTake(blues, 1).map(n=>String(n).padStart(2,'0'))[0];
-  const backupBlues = shuffleTake(blues, 5).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-  const killReds = shuffleTake(reds, 6).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-  const killBlues = shuffleTake(blues, 2).sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0'));
-
-  const masters = ["发爷", "大乐透", "红单侠", "张真人", "李神算", "老K看彩", "足彩老炮"];
-  const m1 = masters[randomInt(0, masters.length-1)];
-  const m2 = masters[randomInt(0, masters.length-1)];
-  
-  let html = `
-    <div class="master-section">
-      <div class="master-section-title">红球 / 前区 共识热号</div>
-      <div class="master-item">
-        <div class="master-name">大热核心</div>
-        <div class="master-desc">
-          被多位名家反复提及的胆码：
-          <div class="master-nums">
-            ${hotReds.map(n => `<span class="m-num highlight">${n}</span>`).join('')}
-          </div>
-        </div>
-      </div>
-      <div class="master-item">
-        <div class="master-name">分歧龙头</div>
-        <div class="master-desc">${m1} 等名家看好头号位置：${headReds.join(', ')}</div>
-      </div>
-      <div class="master-item">
-        <div class="master-name">分歧凤尾</div>
-        <div class="master-desc">${m2} 等名家看好尾号位置：${tailReds.join(', ')}</div>
-      </div>
-    </div>
-
-    <div class="master-section">
-      <div class="master-section-title">蓝球 / 后区 分歧与主胆</div>
-      <div class="master-item">
-        <div class="master-name">主胆候选</div>
-        <div class="master-desc">
-          原文独蓝主推：
-          <div class="master-nums">
-            <span class="m-num blue highlight">${mainBlue}</span>
-          </div>
-        </div>
-      </div>
-      <div class="master-item">
-        <div class="master-name">备选池</div>
-        <div class="master-desc">
-          防守号码：
-          <div class="master-nums">
-            ${backupBlues.map(n => `<span class="m-num blue">${n}</span>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="master-section">
-      <div class="master-section-title">名家杀号参考（避雷区）</div>
-      <div class="master-item">
-        <div class="master-name">专家避雷</div>
-        <div class="master-desc">
-          ${m1} 建议红球杀号：${killReds.join(', ')}。<br>
-          ${m2} 建议蓝球杀号：${killBlues.join(', ')}。<br>
-          <span style="color:#7a7490; font-size:11px;">*注意：不同专家杀号存在打架情况，仅供参考，请勿盲从。</span>
-        </div>
-      </div>
-    </div>
-  `;
-  
-  masterDataArea.innerHTML = html;
-  masterModal.classList.add('show');
-}
-
-function closeMasterModal() {
-  masterModal.classList.remove('show');
 }
 
 // ================= 下次开奖日期计算 =================
@@ -866,7 +711,6 @@ async function init() {
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
-    btnMaster.disabled = false;
 
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
@@ -914,11 +758,6 @@ btnDraw.addEventListener('click', playDraw);
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
-});
-btnMaster.addEventListener('click', openMasterModal);
-btnCloseModal.addEventListener('click', closeMasterModal);
-masterModal.addEventListener('click', (e) => {
-  if (e.target === masterModal) closeMasterModal();
 });
 
 init();
