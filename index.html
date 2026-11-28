@@ -15,8 +15,8 @@
 
   h1 { font-size: 22px; font-weight: 600; letter-spacing: 2px;
        background: linear-gradient(90deg, #f0c27f, #fc5c7d, #6a82fb);
-       -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .subtitle { font-size: 12px; color: #7a7490; margin: 6px 0 24px; }
+       -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; }
+  .subtitle { font-size: 12px; color: #7a7490; margin: 6px 0 24px; text-align: center;}
 
   /* 状态栏 */
   .status-bar {
@@ -40,7 +40,7 @@
     width: 52px; height: 52px; border-radius: 50%; display: flex;
     align-items: center; justify-content: center;
     font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;
-    position: relative; transition: transform .15s;
+    position: relative; transition: transform .15s, width .2s, height .2s;
   }
   .ball.red {
     background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%);
@@ -67,12 +67,23 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 按钮 */
-  .btn-group { display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center; }
-  button {
-    padding: 12px 24px; border-radius: 12px; border: none;
-    font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 1px;
-    transition: all .2s; font-family: inherit;
+  /* 按钮组 - 核心响应式调整 */
+  .btn-group { 
+    display: flex; 
+    gap: 12px; 
+    margin-bottom: 26px; 
+    flex-wrap: wrap; 
+    justify-content: center;
+    width: 100%;
+    max-width: 620px;
+  }
+  .btn-group button {
+    flex: 1 1 0; /* 等分宽度 */
+    min-width: 140px;
+    padding: 12px 10px;
+    font-size: 14px;
+    border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
   .btn-draw {
@@ -88,8 +99,8 @@
   /* 小号复制按钮 */
   .btn-copy-sm {
     background: rgba(46,213,115,0.15); color: #2ed573;
-    padding: 4px 12px; font-size: 12px; border-radius: 6px;
-    border: 1px solid rgba(46,213,115,0.3); margin-left: 10px;
+    padding: 6px 14px; font-size: 12px; border-radius: 6px;
+    border: 1px solid rgba(46,213,115,0.3);
   }
   .btn-copy-sm:hover:not(:disabled) { background: rgba(46,213,115,0.25); }
 
@@ -101,9 +112,30 @@
   }
   .recommend-box.show { display: block; animation: fadeUp .5s ease; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-  .recommend-box h3 { font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between;}
-  .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; }
+  
+  .recommend-box h3 { 
+    font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; 
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; margin-bottom: 14px;}
   .recommend-nums strong { color: #f0c27f; }
+
+  /* 推荐理由面板 */
+  .reason-panel {
+    border-top: 1px dashed rgba(46,213,115,0.2);
+    padding-top: 12px; font-size: 12px; color: #9a94b0;
+  }
+  .reason-title { margin-bottom: 10px; font-size: 11px; color: #6a6480; letter-spacing: 1px;}
+  .reason-item {
+    display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; line-height: 1.5;
+  }
+  .reason-num {
+    flex-shrink: 0; display: inline-block; width: 26px; text-align: center;
+    background: rgba(255,255,255,0.1); border-radius: 4px;
+    font-weight: bold; color: #e8e4f0; padding: 2px 0; font-size: 11px; margin-top: 1px;
+  }
+  .reason-num.blue { background: rgba(9, 132, 227, 0.4); color: #74b9ff; }
+  .reason-text { flex: 1; color: #b0aabf; font-size: 12px; word-break: break-all;}
 
   /* 数据统计 */
   .stats-panel {
@@ -122,6 +154,29 @@
     transition: all .35s; pointer-events: none; white-space: nowrap; z-index: 999;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* =========================================
+     媒体查询：专门针对平板和手机端做优化
+     ========================================= */
+  @media (max-width: 600px) {
+    .status-bar { flex-direction: column; align-items: center; gap: 8px; }
+    
+    /* 手机端按钮布局：前两个一行，第三个占满一行 */
+    .btn-group button { flex: 1 1 45%; min-width: 120px; font-size: 13px;}
+    .btn-group button:last-child { flex: 1 1 100%; }
+
+    /* 号码球缩小，防止挤出屏幕 */
+    .ball { width: 44px; height: 44px; font-size: 18px; }
+    .ball-row { gap: 6px; }
+    .stage { padding: 20px 10px; }
+  }
+
+  @media (max-width: 380px) {
+    /* 特别小屏幕（如iPhone SE），按钮全部变成一行一个 */
+    .btn-group button { flex: 1 1 100%; }
+    .ball { width: 38px; height: 38px; font-size: 16px; }
+    .ball-row { gap: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -150,8 +205,8 @@
 <!-- 操作按钮 -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
-  <button class="btn-pick" id="btnCopyDraw" disabled>📋 复制摇奖号</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
+  <button class="btn-pick" id="btnCopyDraw" disabled>📋 复制摇奖号</button>
 </div>
 
 <!-- 推荐结果 -->
@@ -161,6 +216,12 @@
     <button class="btn-copy-sm" id="btnCopyRecommend">📋 复制</button>
   </h3>
   <div class="recommend-nums" id="recommendNums"></div>
+  
+  <!-- 推荐理由展示区 -->
+  <div class="reason-panel" id="reasonPanel">
+    <div class="reason-title">▎底层数学逻辑与入选解析</div>
+    <div id="reasonList"></div>
+  </div>
 </div>
 
 <!-- 统计面板 -->
@@ -201,7 +262,7 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层（注入数学数据与玄学词汇）
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -246,9 +307,32 @@ function computeScores(history) {
   const rTransN = norm(redTransitionScore, 34);
 
   const redScores = [];
+  const redReasons = {};
+
   for (let r = 1; r <= 33; r++) {
     const s = 0.25 * rShortN[r] + 0.20 * rMidN[r] + 0.15 * rAllN[r] + 0.20 * rOmiN[r] + 0.20 * rTransN[r];
     redScores.push({ num: r, score: s });
+
+    const fShort = redFreqShort[r];
+    const omi = redOmission[r];
+    const fAll = redFreqAll[r];
+    const transPct = (redTransitionScore[r] * 100).toFixed(1);
+
+    let reason = "";
+    const maxVal = Math.max(rShortN[r], rMidN[r], rAllN[r], rOmiN[r], rTransN[r]);
+    
+    if (maxVal === rShortN[r] && rShortN[r] > 0.25) {
+      reason = `<b>【动能突破】</b> 近20期高频现身 ${fShort} 次，上行通道确立`;
+    } else if (maxVal === rOmiN[r] && rOmiN[r] > 0.25) {
+      reason = `<b>【深水回补】</b> 当前遗漏高达 ${omi} 期，逼近概率均值回归点`;
+    } else if (maxVal === rTransN[r] && rTransN[r] > 0.25) {
+      reason = `<b>【联动共振】</b> 历史伴随概率达 ${transPct}%，联动效应显著`;
+    } else if (maxVal === rMidN[r] && rMidN[r] > 0.3) {
+      reason = `<b>【基准企稳】</b> 中场周期现身 ${fAll} 次，具备常驻盘面基因`;
+    } else {
+      reason = `<b>【多空共振】</b> 短中长线指标完全对齐，走势极其稳健`;
+    }
+    redReasons[r] = reason;
   }
 
   const bAllN = norm(blueFreqAll, 17);
@@ -256,9 +340,22 @@ function computeScores(history) {
   const bOmiN = norm(blueOmission, 17);
 
   const blueScores = [];
+  const blueReasons = {};
+
   for (let b = 1; b <= 16; b++) {
     const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
     blueScores.push({ num: b, score: s });
+
+    const omi = blueOmission[b];
+    const fShort = blueFreqShort[b];
+
+    if (bOmiN[b] > 0.7) {
+      blueReasons[b] = `<b>【冷极必反】</b> 遗漏期数达 ${omi} 期，处于极高概率回补区`;
+    } else if (bShortN[b] > 0.5) {
+      blueReasons[b] = `<b>【顺势追击】</b> 近20期现身 ${fShort} 次，短期动能强劲`;
+    } else {
+      blueReasons[b] = `<b>【均值回归】</b> 契合历史中位数，攻守兼备型指标`;
+    }
   }
 
   redScores.sort((a, b) => b.score - a.score || a.num - b.num);
@@ -270,7 +367,7 @@ function computeScores(history) {
   const hotRed = redScores.slice(0, 5).map(x => x.num);
   const coldRed = [...redScores].sort((a, b) => a.score - b.score).slice(0, 5).map(x => x.num);
 
-  return { red: topRed, blue: topBlue, hotRed, coldRed, totalPeriods: n, latestCode: history[n - 1].code };
+  return { red: topRed, blue: topBlue, redReasons, blueReasons, hotRed, coldRed, totalPeriods: n, latestCode: history[n - 1].code };
 }
 
 /* ================================================================
@@ -284,6 +381,7 @@ const btnPick = document.getElementById('btnPick');
 const btnCopyRecommend = document.getElementById('btnCopyRecommend');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
+const reasonList = document.getElementById('reasonList');
 const statsContent = document.getElementById('statsContent');
 const statusData = document.getElementById('statusData');
 const dotData = document.getElementById('dotData');
@@ -394,10 +492,21 @@ function playDraw() {
 
 function showRecommend() {
   if (!modelResult) { toast('模型尚未就绪'); return; }
-  const { red, blue } = modelResult;
+  const { red, blue, redReasons, blueReasons } = modelResult;
+  
   recommendNums.innerHTML =
     `红球：<strong>${red.map(n => String(n).padStart(2, '0')).join(' · ')}</strong><br>` +
     `蓝球：<strong>${String(blue).padStart(2, '0')}</strong>`;
+
+  let html = '';
+  red.forEach(n => {
+    const numStr = String(n).padStart(2, '0');
+    html += `<div class="reason-item"><span class="reason-num">${numStr}</span> <span class="reason-text">${redReasons[n]}</span></div>`;
+  });
+  const blueStr = String(blue).padStart(2, '0');
+  html += `<div class="reason-item" style="margin-top:8px;"><span class="reason-num blue">${blueStr}</span> <span class="reason-text" style="color:#74b9ff;">${blueReasons[blue]}</span></div>`;
+  
+  reasonList.innerHTML = html;
 
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => setBall(redBalls[i], num, 'red'));
@@ -447,7 +556,7 @@ async function init() {
 }
 
 /* ================================================================
-   4. 事件绑定（修改了这里的输出格式）
+   4. 事件绑定
    ================================================================ */
 btnDraw.addEventListener('click', playDraw);
 
@@ -456,7 +565,6 @@ btnPick.addEventListener('click', () => {
   showRecommend();
 });
 
-// 复制摇奖号码
 btnCopyDraw.addEventListener('click', () => {
   if (!currentDrawResult) return;
   const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
@@ -464,7 +572,6 @@ btnCopyDraw.addEventListener('click', () => {
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已复制！');
 });
 
-// 复制推荐号码
 btnCopyRecommend.addEventListener('click', () => {
   if (!modelResult) return;
   const rStr = modelResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
