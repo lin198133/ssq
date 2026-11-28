@@ -81,13 +81,13 @@
 
   /* 按钮组 */
   .btn-group { 
-    display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center;
+    display: flex; gap: 16px; margin-bottom: 26px; justify-content: center;
     width: 100%; max-width: 620px;
   }
   .btn-group button {
-    flex: 1 1 45%; /* 默认 2x2 布局 */
-    padding: 12px 10px;
-    font-size: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    flex: 1; 
+    padding: 14px 10px;
+    font-size: 15px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
@@ -134,51 +134,6 @@
   .reason-num.blue { background: rgba(9, 132, 227, 0.4); color: #74b9ff; }
   .reason-text { flex: 1; color: #b0aabf; font-size: 12px; word-break: break-all;}
 
-  /* 回测面板 */
-  .backtest-panel {
-    width: 100%; max-width: 620px; background: rgba(116, 185, 255, 0.05);
-    border: 1px solid rgba(116, 185, 255, 0.2); border-radius: 16px;
-    padding: 18px 20px; margin-bottom: 24px; display: none;
-  }
-  .backtest-panel.show { display: block; animation: fadeUp .5s ease; }
-  .backtest-title { font-size: 14px; color: #74b9ff; margin-bottom: 6px; font-weight: 600; }
-  .backtest-desc { font-size: 12px; color: #8a84a0; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;}
-  .backtest-list { font-size: 12px; color: #b0aabf; line-height: 1.8; margin-bottom: 12px; max-height: 300px; overflow-y: auto;}
-  .backtest-item { 
-    display: flex; justify-content: space-between; align-items: flex-start;
-    border-bottom: 1px dashed rgba(255,255,255,0.05); padding: 10px 0; gap: 10px;
-  }
-  .bt-code { flex-shrink: 0; width: 70px; color: #e8e4f0; font-weight: 600; }
-  .bt-nums { flex: 1; color: #7a7490; text-align: left; line-height: 1.6;}
-  .bt-result { flex-shrink: 0; width: 95px; text-align: right; font-weight: 600; }
-  
-  .backtest-summary { 
-    background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; 
-    font-size: 13px; color: #f0c27f; text-align: center; line-height: 1.6;
-  }
-  
-  /* 高亮命中数字的样式 */
-  .bt-num { display: inline-block; padding: 0 3px; margin: 0 1px; border-radius: 3px; }
-  .bt-num.hit-red {
-    color: #fff; background: #c0392b; font-weight: bold;
-    box-shadow: 0 0 8px #c0392b88;
-  }
-  .bt-num.hit-blue {
-    color: #fff; background: #0984e3; font-weight: bold;
-    box-shadow: 0 0 8px #0984e388;
-  }
-
-  /* 数据统计面板 */
-  .stats-panel {
-    width: 100%; max-width: 620px; background: rgba(255,255,255,0.025);
-    border-radius: 16px; padding: 16px 18px; font-size: 12px; color: #7a7490; line-height: 1.8;
-    margin-bottom: 16px;
-  }
-  .stats-panel .tag {
-    display: inline-block; background: rgba(255,255,255,0.06); border-radius: 6px;
-    padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 11px; color: #a09ab8;
-  }
-
   /* 最新一期开奖面板 */
   .latest-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
@@ -209,7 +164,7 @@
     color: #fff;
   }
 
-  /* 新增：模型复盘对比 */
+  /* 模型复盘对比 */
   .predict-review {
     margin-top: 10px; padding-top: 10px;
     border-top: 1px dashed rgba(255,255,255,0.08);
@@ -245,12 +200,7 @@
     .mini-ball { width: 28px; height: 28px; font-size: 12px; }
     .latest-balls { gap: 6px; }
     .next-draw-tip { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .btn-group button { font-size: 13px; padding: 12px 6px; }
-    
-    .backtest-item { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .bt-code { width: auto; margin-bottom: 4px; }
-    .bt-nums { margin-bottom: 4px; }
-    .bt-result { width: auto; text-align: left; }
+    .btn-group button { font-size: 14px; padding: 12px 6px; }
   }
 
   @media (max-width: 380px) {
@@ -290,12 +240,10 @@
   </div>
 </div>
 
-<!-- 操作按钮区 -->
+<!-- 操作按钮区 (极简双按钮) -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
-  <button class="btn-pick" id="btnBacktest" disabled>📉 推荐号战绩</button>
-  <button class="btn-pick" id="btnCopyUnified" disabled>📋 复制当前号码</button>
 </div>
 
 <!-- 推荐结果 -->
@@ -311,20 +259,6 @@
   </div>
 </div>
 
-<!-- 回测结果面板 -->
-<div class="backtest-panel" id="backtestPanel">
-  <div class="backtest-title">▎【唯一推荐号】历史战绩单</div>
-  <div class="backtest-desc">假如你过去 10 期都照着这个模型买，结果是这样的：</div>
-  <div class="backtest-list" id="backtestList"></div>
-  <div class="backtest-summary" id="backtestSummary"></div>
-</div>
-
-<!-- 数据统计面板 -->
-<div class="stats-panel" id="statsPanel">
-  <div style="margin-bottom:6px;color:#9a94b0;">▎数据概览</div>
-  <div id="statsContent">尚未加载数据。</div>
-</div>
-
 <!-- 最新开奖信息面板 -->
 <div class="latest-panel" id="latestPanel">
   <div class="latest-header">
@@ -333,7 +267,7 @@
   </div>
   <div class="latest-balls" id="latestBalls"></div>
   
-  <!-- 新增：上一期推荐号的战况 -->
+  <!-- 上一期推荐号的战况 -->
   <div class="predict-review" id="predictReview">
     <div style="margin-bottom:4px; color:#e8e4f0;">📊 上期模型推演复盘：</div>
     <div id="reviewText"></div>
@@ -513,14 +447,11 @@ function computeScores(history) {
   blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topBlue = blueScores[0].num;
 
-  const hotRed = redScores.slice(0, 5).map(x => x.num);
-  const coldRed = [...redScores].sort((a, b) => a.score - b.score).slice(0, 5).map(x => x.num);
-
-  return { red: topRed, blue: topBlue, redReasons, blueReasons, hotRed, coldRed, totalPeriods: n, latestCode: history[n - 1].code };
+  return { red: topRed, blue: topBlue, redReasons, blueReasons, totalPeriods: n, latestCode: history[n - 1].code };
 }
 
 /* ================================================================
-   3. 科学玩法：盘面鉴定 & 回测高亮
+   3. 科学玩法：盘面鉴定
    ================================================================ */
 function analyzeNumbers(red, blue) {
   const sum = red.reduce((a, b) => a + b, 0);
@@ -557,90 +488,16 @@ function analyzeNumbers(red, blue) {
   };
 }
 
-function runBacktest() {
-  if (!historyData || historyData.length < 30) { toast('数据不足，无法回测'); return; }
-  
-  const totalToTest = 10;
-  const startIdx = historyData.length - totalToTest;
-  let html = '';
-  let totalHitRed = 0;
-  let totalHitBlue = 0;
-
-  for (let i = 0; i < totalToTest; i++) {
-    const trainData = historyData.slice(0, startIdx + i);
-    const realDraw = historyData[startIdx + i];
-    const predict = computeScores(trainData);
-    
-    const hitRedArr = predict.red.filter(r => realDraw.red.includes(r));
-    const hitBlue = predict.blue === realDraw.blue ? 1 : 0;
-    
-    totalHitRed += hitRedArr.length;
-    totalHitBlue += hitBlue;
-
-    const realRedStr = realDraw.red.map(n => {
-      const isHit = predict.red.includes(n);
-      return `<span class="bt-num ${isHit ? 'hit-red' : ''}">${String(n).padStart(2,'0')}</span>`;
-    }).join(' ');
-    const realBlueStr = `<span class="bt-num ${hitBlue ? 'hit-blue' : ''}">${String(realDraw.blue).padStart(2,'0')}</span>`;
-
-    const predRedStr = predict.red.map(n => {
-      const isHit = realDraw.red.includes(n);
-      return `<span class="bt-num ${isHit ? 'hit-red' : ''}">${String(n).padStart(2,'0')}</span>`;
-    }).join(' ');
-    const predBlueStr = `<span class="bt-num ${hitBlue ? 'hit-blue' : ''}">${String(predict.blue).padStart(2,'0')}</span>`;
-    
-    const totalHit = hitRedArr.length + hitBlue;
-    let resultText = '';
-    if (totalHit === 0) {
-      resultText = `<span style="color:#ff4757;">🎯 完美避开</span>`;
-    } else if (hitRedArr.length >= 3 || hitBlue) {
-      resultText = `<span style="color:#f0c27f;">🎉 逮住 ${hitRedArr.length}红 ${hitBlue}蓝</span>`;
-    } else {
-      resultText = `<span style="color:#2ed573;">😅 逮住 ${hitRedArr.length}红 ${hitBlue}蓝</span>`;
-    }
-
-    html += `
-      <div class="backtest-item">
-        <div class="bt-code">第 ${realDraw.code} 期</div>
-        <div class="bt-nums">
-          <div style="color:#e8e4f0;">实际开：${realRedStr} + ${realBlueStr}</div>
-          <div>推荐号：${predRedStr} + ${predBlueStr}</div>
-        </div>
-        <div class="bt-result">${resultText}</div>
-      </div>
-    `;
-  }
-
-  const avgRed = (totalHitRed / totalToTest).toFixed(1);
-  const avgBlue = (totalHitBlue / totalToTest).toFixed(1);
-
-  let summaryText = '';
-  if (avgRed >= 2 || avgBlue >= 0.5) {
-     summaryText = `📈 <b>回测总结：</b>若过去 10 期照此购买，平均每期能蒙中 <span style="color:#fc5c7d;font-size:14px;">${avgRed}</span> 个红球，<span style="color:#74b9ff;font-size:14px;">${avgBlue}</span> 个蓝球。（模型正常发挥）`;
-  } else {
-     summaryText = `📉 <b>回测总结：</b>这10期有点拉胯，平均每期只抓到 <span style="color:#fc5c7d;font-size:14px;">${avgRed}</span> 个红球，<span style="color:#74b9ff;font-size:14px;">${avgBlue}</span> 个蓝球。（毕竟随机，仅供参考）`;
-  }
-
-  document.getElementById('backtestList').innerHTML = html;
-  document.getElementById('backtestSummary').innerHTML = summaryText;
-  document.getElementById('backtestPanel').classList.add('show');
-  
-  document.getElementById('backtestPanel').scrollIntoView({ behavior: 'smooth' });
-}
-
 /* ================================================================
-   4. UI 层 & 统一复制逻辑
+   4. UI 层
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
 const btnPick = document.getElementById('btnPick');
-const btnBacktest = document.getElementById('btnBacktest');
-const btnCopyUnified = document.getElementById('btnCopyUnified');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const reasonList = document.getElementById('reasonList');
-const statsContent = document.getElementById('statsContent');
 const latestPanel = document.getElementById('latestPanel');
 const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
@@ -661,8 +518,6 @@ const reviewText = document.getElementById('reviewText');
 let historyData = null;
 let modelResult = null;
 let isAnimating = false;
-let currentDrawResult = null; 
-let currentDisplayType = null; 
 let countdownInterval = null;
 
 function toast(msg) {
@@ -684,7 +539,7 @@ async function copyText(text, successMsg) {
     try {
       document.execCommand('copy');
       toast(successMsg);
-    } catch (e) { toast('复制失败'); }
+    } catch (e) { toast('自动复制失败，请长按手动复制'); }
     document.body.removeChild(textarea);
   }
 }
@@ -722,12 +577,8 @@ function playDraw() {
   isAnimating = true;
   btnDraw.disabled = true;
   btnPick.disabled = true;
-  btnBacktest.disabled = true;
-  btnCopyUnified.disabled = true; 
-  btnCopyUnified.textContent = '📋 复制当前号码'; 
   recommendBox.classList.remove('show');
   evalBar.classList.remove('show');
-  document.getElementById('backtestPanel').classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
   const blueBall = blueRow.querySelector('.ball');
@@ -748,9 +599,6 @@ function playDraw() {
 
     const finalRed = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6).sort((a, b) => a - b);
     const finalBlue = randomInt(1, 16);
-    
-    currentDrawResult = { red: finalRed, blue: finalBlue };
-    currentDisplayType = 'draw'; 
 
     finalRed.forEach((num, i) => {
       setTimeout(() => {
@@ -770,11 +618,13 @@ function playDraw() {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = false;
-      btnBacktest.disabled = false;
-      btnCopyUnified.disabled = false; 
-      btnCopyUnified.textContent = '📋 复制摇奖号'; 
       
       renderEval(finalRed, finalBlue);
+
+      const rStr = finalRed.map(n => String(n).padStart(2, '0')).join(' · ');
+      const bStr = String(finalBlue).padStart(2, '0');
+      copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已生成并自动复制！');
+
     }, finalRed.length * 180 + 700);
 
   }, 1200);
@@ -803,11 +653,11 @@ function showRecommend() {
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
   recommendBox.classList.add('show');
-  currentDisplayType = 'recommend'; 
-  btnCopyUnified.disabled = false;
-  btnCopyUnified.textContent = '📋 复制推荐号'; 
-
   renderEval(red, blue);
+
+  const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
+  const bStr = String(blue).padStart(2, '0');
+  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已生成并自动复制！');
 }
 
 // ================= 下次开奖日期计算 =================
@@ -880,18 +730,6 @@ async function init() {
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
-    btnBacktest.disabled = false;
-
-    statsContent.innerHTML = `
-      <span class="tag">样本 ${modelResult.totalPeriods} 期</span>
-      <span class="tag">最新期号 ${modelResult.latestCode}</span>
-      <br>
-      <span style="color:#c0bcd0;">近期热号（模型 TOP5）：</span>
-      ${modelResult.hotRed.map(n => `<span class="tag">${String(n).padStart(2,'0')}</span>`).join('')}
-      <br>
-      <span style="color:#c0bcd0;">相对冷号（模型后 5）：</span>
-      ${modelResult.coldRed.map(n => `<span class="tag">${String(n).padStart(2,'0')}</span>`).join('')}
-    `;
 
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
@@ -905,8 +743,7 @@ async function init() {
     
     latestPanel.classList.add('show');
 
-    // ================= 计算上一期模型推演的战况 =================
-    // 使用剔除最新一期的历史数据，预测最新一期
+    // 计算上一期模型推演的战况
     const trainData = historyData.slice(0, historyData.length - 1); 
     const lastPredict = computeScores(trainData); 
 
@@ -923,7 +760,6 @@ async function init() {
     }
     reviewText.innerHTML = reviewHtml;
     predictReview.classList.add('show');
-    // ==========================================================
 
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
@@ -942,18 +778,6 @@ btnDraw.addEventListener('click', playDraw);
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
-});
-btnBacktest.addEventListener('click', runBacktest);
-btnCopyUnified.addEventListener('click', () => {
-  if (currentDisplayType === 'draw' && currentDrawResult) {
-    const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
-    const bStr = String(currentDrawResult.blue).padStart(2, '0');
-    copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已复制！');
-  } else if (currentDisplayType === 'recommend' && modelResult) {
-    const rStr = modelResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
-    const bStr = String(modelResult.blue).padStart(2, '0');
-    copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
-  }
 });
 
 init();
