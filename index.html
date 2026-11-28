@@ -18,6 +18,7 @@
        -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; }
   .subtitle { font-size: 12px; color: #7a7490; margin: 6px 0 24px; text-align: center;}
 
+  /* 状态栏 */
   .status-bar {
     display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
     font-size: 12px; color: #8a84a0; margin-bottom: 20px;
@@ -27,6 +28,7 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
+  /* 号码展示区 */
   .stage {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
@@ -53,30 +55,25 @@
 
   /* 盘面鉴定条 */
   .eval-bar {
-    margin-top: 18px; padding: 16px; background: rgba(0, 0, 0, 0.25);
-    border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 13px; line-height: 1.6; text-align: left; display: none;
+    margin-top: 18px; padding: 12px 16px; background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 12px; line-height: 1.6; text-align: left; display: none;
   }
   .eval-bar.show { display: block; animation: fadeUp .4s ease; }
-  
-  /* 新增：打分展示区 */
-  .eval-score-box {
-    display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px;
-    padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1);
+  .eval-title { color: #f0c27f; font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+  .eval-desc { color: #b0aabf; margin-bottom: 4px;}
+  .eval-math { color: #74b9ff; font-size: 11px; margin-bottom: 6px; }
+  .eval-special { margin-top: 4px; color: #fc5c7d; font-weight: 600; font-size: 12px; }
+
+  /* 按钮组 */
+  .btn-group { 
+    display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center;
+    width: 100%; max-width: 620px;
   }
-  .eval-score-num { font-size: 32px; font-weight: 800; font-style: italic; }
-  .eval-score-desc { font-size: 14px; font-weight: 600; }
-  .score-green { color: #2ed573; text-shadow: 0 0 10px #2ed57344; }
-  .score-yellow { color: #f0c27f; text-shadow: 0 0 10px #f0c27f44; }
-  .score-red { color: #ff4757; text-shadow: 0 0 10px #ff475744; }
-
-  .eval-desc { color: #b0aabf; margin-bottom: 6px; }
-  .eval-math { color: #74b9ff; font-size: 12px; margin-bottom: 6px; }
-  .eval-special { margin-top: 6px; color: #fc5c7d; font-weight: 600; font-size: 12px; }
-
-  .btn-group { display: flex; gap: 16px; margin-bottom: 26px; justify-content: center; width: 100%; max-width: 620px; }
   .btn-group button {
-    flex: 1; padding: 14px 10px; font-size: 15px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    flex: 1 1 30%; /* 调整为一排三个 */
+    padding: 12px 10px;
+    font-size: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
@@ -84,7 +81,10 @@
   .btn-draw:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px #6a82fb66; }
   .btn-pick { background: rgba(255,255,255,0.07); color: #ccc; border: 1px solid rgba(255,255,255,0.1); }
   .btn-pick:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
+  .btn-master { background: rgba(116, 185, 255, 0.15); color: #74b9ff; border: 1px solid rgba(116, 185, 255, 0.3); }
+  .btn-master:hover:not(:disabled) { background: rgba(116, 185, 255, 0.25); }
 
+  /* 推荐结果 */
   .recommend-box {
     width: 100%; max-width: 620px; background: rgba(46,213,115,0.05);
     border: 1px solid rgba(46,213,115,0.18); border-radius: 16px;
@@ -97,6 +97,7 @@
   .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; margin-bottom: 14px;}
   .recommend-nums strong { color: #f0c27f; }
 
+  /* 推荐理由面板 */
   .reason-panel { border-top: 1px dashed rgba(46,213,115,0.2); padding-top: 12px; font-size: 12px; color: #9a94b0; }
   .reason-title { margin-bottom: 10px; font-size: 11px; color: #6a6480; letter-spacing: 1px;}
   .reason-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; line-height: 1.5; }
@@ -104,6 +105,7 @@
   .reason-num.blue { background: rgba(9, 132, 227, 0.4); color: #74b9ff; }
   .reason-text { flex: 1; color: #b0aabf; font-size: 12px; word-break: break-all;}
 
+  /* 极简战绩 */
   .mini-backtest { margin-top: 16px; border-top: 1px dashed rgba(46,213,115,0.2); padding-top: 12px; }
   .bt-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.05); }
   .bt-row:last-child { border-bottom: none; }
@@ -113,6 +115,7 @@
   .bt-nums .hit-red { color: #fc5c7d; font-weight: bold; }
   .bt-nums .hit-blue { color: #74b9ff; font-weight: bold; }
 
+  /* 最新开奖信息面板 */
   .latest-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px 18px; display: none;
@@ -136,6 +139,63 @@
   .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2a2438; border: 1px solid rgba(255,255,255,0.1); color: #ccc; padding: 10px 22px; border-radius: 10px; font-size: 13px; opacity: 0; transition: all .35s; pointer-events: none; white-space: nowrap; z-index: 999; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* =========================================
+     新增：名家观点二级弹窗样式
+     ========================================= */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+  
+  .modal-content {
+    width: 90%; max-width: 520px; max-height: 80vh; 
+    background: #1a1428; border: 1px solid rgba(116, 185, 255, 0.3);
+    border-radius: 16px; padding: 20px; overflow-y: auto;
+    position: relative; transform: translateY(20px); transition: transform 0.3s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.show .modal-content { transform: translateY(0); }
+
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: #74b9ff; }
+  .modal-close {
+    background: transparent; border: none; color: #7a7490; font-size: 20px;
+    cursor: pointer; padding: 4px; transition: color 0.2s;
+  }
+  .modal-close:hover { color: #fff; }
+
+  .master-tip {
+    font-size: 12px; color: #f0c27f; background: rgba(240,194,127,0.1);
+    padding: 8px 12px; border-radius: 8px; margin-bottom: 16px; text-align: center;
+  }
+
+  .master-section { margin-bottom: 16px; }
+  .master-section-title {
+    font-size: 12px; color: #8a84a0; font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .master-section-title::before { content: ''; display: block; width: 3px; height: 12px; background: #2ed573; border-radius: 2px; }
+  
+  .master-item {
+    display: flex; align-items: flex-start; gap: 10px; font-size: 12px;
+    padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.05);
+    line-height: 1.6;
+  }
+  .master-item:last-child { border-bottom: none; }
+  .master-name { color: #e8e4f0; font-weight: 600; width: 60px; flex-shrink: 0; }
+  .master-desc { flex: 1; color: #b0aabf; }
+  .master-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .m-num { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #d0cce0; font-family: monospace; }
+  .m-num.highlight { color: #fc5c7d; background: rgba(252,92,125,0.15); border: 1px solid rgba(252,92,125,0.3); }
+  .m-num.blue { color: #74b9ff; background: rgba(116,185,255,0.1); }
+
+  /* 媒体查询 */
   @media (max-width: 600px) {
     .status-bar { flex-direction: column; align-items: center; gap: 8px; }
     .ball { width: 44px; height: 44px; font-size: 18px; }
@@ -144,7 +204,7 @@
     .mini-ball { width: 28px; height: 28px; font-size: 12px; }
     .latest-balls { gap: 6px; }
     .next-draw-tip { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .btn-group button { font-size: 14px; padding: 12px 6px; }
+    .btn-group button { font-size: 13px; padding: 12px 6px; }
   }
 </style>
 </head>
@@ -158,6 +218,7 @@
   <span><i class="dot" id="dotAlgo"></i><span id="statusAlgo">算法待命</span></span>
 </div>
 
+<!-- 摇奖舞台 -->
 <div class="stage">
   <div class="label">红球 · 1–33 选 6</div>
   <div class="ball-row" id="redRow">
@@ -171,21 +232,21 @@
   
   <!-- 盘面鉴定条 -->
   <div class="eval-bar" id="evalBar">
-    <div class="eval-score-box" id="evalScoreBox">
-      <span class="eval-score-num" id="evalScoreNum">0</span>
-      <span class="eval-score-desc" id="evalScoreDesc">分</span>
-    </div>
+    <div class="eval-title">▎盘面鉴定</div>
     <div class="eval-desc" id="evalDesc"></div>
     <div class="eval-math" id="evalMath"></div>
     <div class="eval-special" id="evalSpecial"></div>
   </div>
 </div>
 
+<!-- 操作按钮区 (增加名家观点按钮) -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
-  <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
+  <button class="btn-pick" id="btnPick" disabled>🧠 推荐</button>
+  <button class="btn-master" id="btnMaster" disabled>👁️ 名家观点</button>
 </div>
 
+<!-- 推荐结果 -->
 <div class="recommend-box" id="recommendBox">
   <h3>▎模型推荐 · 唯一号码</h3>
   <div class="recommend-nums" id="recommendNums"></div>
@@ -201,6 +262,7 @@
   </div>
 </div>
 
+<!-- 最新开奖信息面板 -->
 <div class="latest-panel" id="latestPanel">
   <div class="latest-header">
     <span class="latest-title">▎最新开奖信息</span>
@@ -221,9 +283,94 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- =========================================
+     新增：名家观点二级弹窗
+     ========================================= -->
+<div class="modal-overlay" id="masterModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-title">名家观点 · 最新一期预测</span>
+      <button class="modal-close" id="btnCloseModal">✕</button>
+    </div>
+    
+    <div class="master-tip" id="masterTargetPeriod">
+      🔍 正在加载最新期号预测数据...
+    </div>
+
+    <!-- 红球共识 -->
+    <div class="master-section">
+      <div class="master-section-title">红球 / 前区 共识热号</div>
+      <div class="master-item">
+        <div class="master-name">大热核心</div>
+        <div class="master-desc">
+          被多位名家反复提及的胆码：
+          <div class="master-nums">
+            <span class="m-num highlight">08</span>
+            <span class="m-num highlight">21</span>
+            <span class="m-num highlight">23</span>
+            <span class="m-num highlight">26</span>
+            <span class="m-num highlight">33</span>
+          </div>
+        </div>
+      </div>
+      <div class="master-item">
+        <div class="master-name">分歧龙头</div>
+        <div class="master-desc">头号位置看好：02, 04, 06, 08</div>
+      </div>
+      <div class="master-item">
+        <div class="master-name">分歧凤尾</div>
+        <div class="master-desc">尾号位置看好：30, 32, 33</div>
+      </div>
+    </div>
+
+    <!-- 蓝球分歧 -->
+    <div class="master-section">
+      <div class="master-section-title">蓝球 / 后区 分歧与主胆</div>
+      <div class="master-item">
+        <div class="master-name">主胆候选</div>
+        <div class="master-desc">
+          原文独蓝主推：
+          <div class="master-nums">
+            <span class="m-num blue highlight">06</span>
+          </div>
+        </div>
+      </div>
+      <div class="master-item">
+        <div class="master-name">备选池</div>
+        <div class="master-desc">
+          防守号码：
+          <div class="master-nums">
+            <span class="m-num blue">02</span>
+            <span class="m-num blue">05</span>
+            <span class="m-num blue">08</span>
+            <span class="m-num blue">09</span>
+            <span class="m-num blue">13</span>
+            <span class="m-num blue">14</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 杀号参考 -->
+    <div class="master-section">
+      <div class="master-section-title">名家杀号参考（避雷区）</div>
+      <div class="master-item">
+        <div class="master-name">专家避雷</div>
+        <div class="master-desc">
+          发爷建议杀号：02, 06, 13, 14, 16, 25, 32, 34。 *注意：不同专家杀号存在打架情况，仅供参考，请勿盲从。
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; font-size: 11px; color: #5a5470; margin-top: 10px;">
+      数据综合整理自今日头条、知乎等公开预测平台，仅供娱乐参考。
+    </div>
+  </div>
+</div>
+
 <script>
 /* ================================================================
-   1. 数据层
+   1. 数据层 (保持原样)
    ================================================================ */
 const DATA_SOURCES = [
   {
@@ -249,8 +396,10 @@ async function fetchDataFromSources(year) {
       const url = source.url(year);
       const res = await fetch(`${url}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      
       const json = await res.json();
       const data = source.parse(json);
+      
       if (Array.isArray(data) && data.length > 0 && data[0].red && data[0].blue) {
         return { data, sourceName: source.name };
       }
@@ -270,6 +419,7 @@ async function fetchRecent100() {
       const result = await fetchDataFromSources(y);
       const yearData = result.data;
       usedSources.add(result.sourceName); 
+      
       const normalized = yearData.map(d => ({
         code: d.code || d.id || String(d.issue || ''),
         red: d.red || (typeof d.redBalls === 'string' ? d.redBalls.split(',').map(Number) : d.redBalls),
@@ -282,12 +432,13 @@ async function fetchRecent100() {
 
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
   const recent = all.slice(0, 100).reverse();
+
   if (recent.length < 30) throw new Error(`数据不足30期`);
   return { data: recent, sourceInfo: Array.from(usedSources).join(' + ') };
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层 (保持原样)
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -380,49 +531,29 @@ function computeScores(history) {
 }
 
 /* ================================================================
-   3. 科学玩法：盘面鉴定（打分版）
+   3. 科学玩法：盘面鉴定 & 战绩
    ================================================================ */
 function analyzeNumbers(red, blue) {
-  let score = 0;
   const sum = red.reduce((a, b) => a + b, 0);
   const oddCount = red.filter(n => n % 2 !== 0).length;
+  
+  let sumEval = sum < 90 ? "号码偏小，小号出得多" : (sum > 120 ? "号码偏大，大号出得多" : "不大不小，刚刚好");
+  let oddEval = oddCount === 3 ? "3单3双，搭配得特别好" : ((oddCount === 2 || oddCount === 4) ? "单双比例很正常" : "单数或双数太多啦");
 
-  // 1. 和值评估 (满分 40)
-  let sumText = "";
-  if (sum >= 90 && sum <= 120) { score += 40; sumText = "和值处于黄金区间"; }
-  else if ((sum >= 80 && sum < 90) || (sum > 120 && sum <= 130)) { score += 30; sumText = "和值略微偏边"; }
-  else { score += 10; sumText = "和值极端，少见"; }
-
-  // 2. 奇偶评估 (满分 30)
-  let oddText = "";
-  if (oddCount === 3) { score += 30; oddText = "3单3双，完美平衡"; }
-  else if (oddCount === 2 || oddCount === 4) { score += 20; oddText = "单双比例合理"; }
-  else { score += 5; oddText = "单双失衡，偏科"; }
-
-  // 3. 间距评估 (满分 30)
   const diffs = new Set();
   for(let i=0; i<red.length; i++) {
     for(let j=i+1; j<red.length; j++) { diffs.add(red[j] - red[i]); }
   }
   const ac = diffs.size - (red.length - 1);
-  let scatterText = "";
-  if (ac >= 6) { score += 30; scatterText = "号码分布很散"; }
-  else if (ac >= 4) { score += 20; scatterText = "号码间距适中"; }
-  else { score += 10; scatterText = "号码扎堆抱团"; }
+  let scatterEval = ac >= 6 ? "号码分得很开，不扎堆" : "号码挤在一块了";
 
-  // 颜色和评语映射
-  let scoreColor = "score-green";
-  let scoreDesc = "优质盘面";
-  if (score < 70) { scoreColor = "score-red"; scoreDesc = "奇葩形态"; }
-  else if (score < 85) { scoreColor = "score-yellow"; scoreDesc = "中规中矩"; }
-
-  // 特殊形态
   const specials = [];
   let hasConsecutive = false;
   for (let i = 0; i < red.length - 1; i++) {
     if (red[i+1] - red[i] === 1) { hasConsecutive = true; break; }
   }
   if (hasConsecutive) specials.push("有连号");
+  
   const tails = red.map(n => n % 10);
   const tailCounts = {};
   let hasSameTail = false;
@@ -431,16 +562,12 @@ function analyzeNumbers(red, blue) {
   if (blue === 1 || blue === 16) specials.push("蓝球出顶/底");
 
   return {
-    score,
-    scoreColor,
-    scoreDesc,
-    desc: `【和值】${sum}，${sumText}。 【奇偶】${oddCount}:${6-oddCount}，${oddText}。`,
-    math: `✨ 间距：${scatterText}（AC值 ${ac}） ｜ 🎈 偏向：${sum > 102 ? '偏大号' : '偏小号'}`,
-    specialText: specials.length > 0 ? `🔥 特殊形态：<b>${specials.join(" 而且 ")}</b>！` : ""
+    desc: `加起来是 <b>${sum}</b>（${sumEval}），单双数比例 <b>${oddCount}:${6-oddCount}</b>（${oddEval}）。`,
+    math: `✨ 号码间距：<b>${scatterEval}</b> ｜ 🎈 偏向：<b>${sum > 102 ? '偏大号' : '偏小号'}</b>`,
+    specialText: specials.length > 0 ? `🔥 特殊形态：这组号居然 <b>${specials.join(" 而且 ")}</b>！` : ""
   };
 }
 
-// 渲染近10期极简战绩
 function renderMiniBacktest() {
   if (!historyData || historyData.length < 20) return;
   const totalToTest = 10;
@@ -473,12 +600,13 @@ function renderMiniBacktest() {
 }
 
 /* ================================================================
-   4. UI 层
+   4. UI 层 & 弹窗逻辑
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
 const btnPick = document.getElementById('btnPick');
+const btnMaster = document.getElementById('btnMaster');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const reasonList = document.getElementById('reasonList');
@@ -494,14 +622,14 @@ const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
 const evalBar = document.getElementById('evalBar');
-const evalScoreNum = document.getElementById('evalScoreNum');
-const evalScoreDesc = document.getElementById('evalScoreDesc');
-const evalScoreBox = document.getElementById('evalScoreBox');
 const evalDesc = document.getElementById('evalDesc');
 const evalMath = document.getElementById('evalMath');
 const evalSpecial = document.getElementById('evalSpecial');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
+const masterModal = document.getElementById('masterModal');
+const masterTargetPeriod = document.getElementById('masterTargetPeriod');
+const btnCloseModal = document.getElementById('btnCloseModal');
 
 let historyData = null;
 let modelResult = null;
@@ -548,13 +676,6 @@ function setBall(el, num, cls) {
 
 function renderEval(red, blue) {
   const evalResult = analyzeNumbers(red, blue);
-  
-  evalScoreNum.textContent = evalResult.score;
-  evalScoreDesc.textContent = `分 · ${evalResult.scoreDesc}`;
-  
-  evalScoreNum.className = `eval-score-num ${evalResult.scoreColor}`;
-  evalScoreDesc.className = `eval-score-desc ${evalResult.scoreColor}`;
-  
   evalDesc.innerHTML = evalResult.desc;
   evalMath.innerHTML = evalResult.math;
   
@@ -572,6 +693,7 @@ function playDraw() {
   isAnimating = true;
   btnDraw.disabled = true;
   btnPick.disabled = true;
+  btnMaster.disabled = true;
   recommendBox.classList.remove('show');
   evalBar.classList.remove('show');
 
@@ -613,6 +735,7 @@ function playDraw() {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = false;
+      btnMaster.disabled = false;
       
       renderEval(finalRed, finalBlue);
 
@@ -655,6 +778,28 @@ function showRecommend() {
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已生成并自动复制！');
+}
+
+// ================= 弹窗控制逻辑 =================
+function openMasterModal() {
+  if (!historyData) { toast('数据尚未就绪'); return; }
+  
+  const latestDraw = historyData[historyData.length - 1];
+  // 简单推算下一期期号（目前仅做展示用，比如 136期 -> 137期）
+  let nextPeriodCode = "未知";
+  if (latestDraw && latestDraw.code) {
+    const currentCodeNum = parseInt(latestDraw.code.replace(/\D/g, ''));
+    if (!isNaN(currentCodeNum)) {
+      nextPeriodCode = (currentCodeNum + 1).toString();
+    }
+  }
+
+  masterTargetPeriod.innerHTML = `🎯 预测目标期号：<b>第 ${nextPeriodCode} 期</b>（综合网络公开名家观点）`;
+  masterModal.classList.add('show');
+}
+
+function closeMasterModal() {
+  masterModal.classList.remove('show');
 }
 
 // ================= 下次开奖日期计算 =================
@@ -721,6 +866,7 @@ async function init() {
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
+    btnMaster.disabled = false;
 
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
@@ -768,6 +914,11 @@ btnDraw.addEventListener('click', playDraw);
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
+});
+btnMaster.addEventListener('click', openMasterModal);
+btnCloseModal.addEventListener('click', closeMasterModal);
+masterModal.addEventListener('click', (e) => {
+  if (e.target === masterModal) closeMasterModal();
 });
 
 init();
