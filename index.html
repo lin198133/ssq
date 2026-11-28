@@ -18,6 +18,7 @@
        -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .subtitle { font-size: 12px; color: #7a7490; margin: 6px 0 24px; }
 
+  /* 状态栏 */
   .status-bar {
     display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
     font-size: 12px; color: #8a84a0; margin-bottom: 20px;
@@ -27,6 +28,7 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
+  /* 号码展示区 */
   .stage {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
@@ -65,9 +67,10 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
+  /* 按钮 */
   .btn-group { display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center; }
   button {
-    padding: 12px 28px; border-radius: 12px; border: none;
+    padding: 12px 24px; border-radius: 12px; border: none;
     font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit;
   }
@@ -81,7 +84,16 @@
     background: rgba(255,255,255,0.07); color: #ccc; border: 1px solid rgba(255,255,255,0.1);
   }
   .btn-pick:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
+  
+  /* 小号复制按钮 */
+  .btn-copy-sm {
+    background: rgba(46,213,115,0.15); color: #2ed573;
+    padding: 4px 12px; font-size: 12px; border-radius: 6px;
+    border: 1px solid rgba(46,213,115,0.3); margin-left: 10px;
+  }
+  .btn-copy-sm:hover:not(:disabled) { background: rgba(46,213,115,0.25); }
 
+  /* 推荐结果 */
   .recommend-box {
     width: 100%; max-width: 620px; background: rgba(46,213,115,0.05);
     border: 1px solid rgba(46,213,115,0.18); border-radius: 16px;
@@ -89,10 +101,11 @@
   }
   .recommend-box.show { display: block; animation: fadeUp .5s ease; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-  .recommend-box h3 { font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; }
+  .recommend-box h3 { font-size: 13px; color: #2ed573; margin-bottom: 12px; letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between;}
   .recommend-nums { font-size: 15px; line-height: 1.9; color: #d0cce0; font-variant-numeric: tabular-nums; }
   .recommend-nums strong { color: #f0c27f; }
 
+  /* 数据统计 */
   .stats-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.025);
     border-radius: 16px; padding: 16px 18px; font-size: 12px; color: #7a7490; line-height: 1.8;
@@ -102,79 +115,11 @@
     padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 11px; color: #a09ab8;
   }
 
-  /* ===== 底部说明面板 ===== */
-  .explain-panel {
-    width: 100%; max-width: 620px; margin-top: 22px;
-    background: rgba(255,255,255,0.025);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 16px; padding: 20px 22px;
-    font-size: 12.5px; color: #9a94b0; line-height: 1.95;
-  }
-  .explain-panel h3 { font-size: 14px; color: #d0cce0; margin-bottom: 4px; letter-spacing: 1px; }
-  .explain-panel .intro { font-size: 12px; color: #7a7490; margin-bottom: 16px; }
-  .explain-panel .section-title {
-    font-size: 12px; color: #f0c27f; margin: 16px 0 8px; letter-spacing: 1px; font-weight: 600;
-  }
-  .explain-panel .section-title.blue { color: #74b9ff; }
-  .reason-item { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
-  .reason-item .pct {
-    flex-shrink: 0; display: inline-block; min-width: 42px; text-align: center;
-    background: rgba(240,194,127,0.12); color: #f0c27f;
-    border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 600;
-  }
-  .reason-item .pct.b { background: rgba(116,185,255,0.12); color: #74b9ff; }
-  .reason-item .txt { color: #a8a2c0; }
-  .reason-item .txt b { color: #d0cce0; font-weight: 600; }
-  .explain-panel .footnote {
-    margin-top: 18px; padding-top: 14px;
-    border-top: 1px dashed rgba(255,255,255,0.08);
-    font-size: 12px; color: #7a7490; line-height: 1.9;
-  }
-  .explain-panel .footnote b { color: #fc5c7d; }
-
-  /* ===== 本次推荐理由（动态） ===== */
-  .current-reason {
-    background: rgba(46,213,115,0.06);
-    border: 1px solid rgba(46,213,115,0.18);
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 22px;
-  }
-  .current-reason .cr-placeholder { color: #6a6480; font-size: 12.5px; line-height: 1.8; }
-  .current-reason .cr-head {
-    color: #2ed573; font-size: 12px; margin-bottom: 10px; letter-spacing: 1px; font-weight: 600;
-  }
-  .current-reason .cr-nums {
-    font-size: 14px; color: #f0c27f; font-variant-numeric: tabular-nums;
-    margin-bottom: 14px; font-weight: 600; line-height: 1.8;
-  }
-  .current-reason .cr-item {
-    display: flex; gap: 8px; align-items: baseline;
-    margin-bottom: 9px; font-size: 12.5px; line-height: 1.7;
-  }
-  .current-reason .cr-item .cr-num {
-    flex-shrink: 0; display: inline-block; min-width: 36px; text-align: center;
-    border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .current-reason .cr-item .cr-num.r { background: rgba(252,92,125,0.15); color: #ff8fa8; }
-  .current-reason .cr-item .cr-num.b { background: rgba(116,185,255,0.15); color: #74b9ff; }
-  .current-reason .cr-item .cr-txt { color: #a8a2c0; }
-  .current-reason .cr-item .cr-txt b { color: #d0cce0; font-weight: 600; }
-  .current-reason .cr-item .cr-rank {
-    flex-shrink: 0; font-size: 11px; color: #5a5470; margin-left: auto; white-space: nowrap;
-  }
-  .current-reason .cr-summary {
-    margin-top: 12px; padding-top: 12px;
-    border-top: 1px dashed rgba(255,255,255,0.08);
-    font-size: 12px; color: #7a7490; line-height: 1.8;
-  }
-
   .toast {
     position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
     background: #2a2438; border: 1px solid rgba(255,255,255,0.1); color: #ccc;
     padding: 10px 22px; border-radius: 10px; font-size: 13px; opacity: 0;
-    transition: all .35s; pointer-events: none; white-space: nowrap;
+    transition: all .35s; pointer-events: none; white-space: nowrap; z-index: 999;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
@@ -182,13 +127,14 @@
 <body>
 
 <h1>双色球 · 摇奖选号</h1>
-<p class="subtitle">基于近 150 期真实数据的加权评分模型 · 推荐唯一号码</p>
+<p class="subtitle">基于近 100 期真实数据的加权评分模型 · 推荐唯一号码</p>
 
 <div class="status-bar">
   <span><i class="dot" id="dotData"></i><span id="statusData">等待获取数据…</span></span>
   <span><i class="dot" id="dotAlgo"></i><span id="statusAlgo">算法待命</span></span>
 </div>
 
+<!-- 摇奖舞台 -->
 <div class="stage">
   <div class="label">红球 · 1–33 选 6</div>
   <div class="ball-row" id="redRow">
@@ -201,48 +147,26 @@
   </div>
 </div>
 
+<!-- 操作按钮 -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
+  <button class="btn-pick" id="btnCopyDraw" disabled>📋 复制摇奖号</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
 </div>
 
+<!-- 推荐结果 -->
 <div class="recommend-box" id="recommendBox">
-  <h3>▎模型推荐 · 唯一号码</h3>
+  <h3>
+    <span>▎模型推荐 · 唯一号码</span>
+    <button class="btn-copy-sm" id="btnCopyRecommend">📋 复制</button>
+  </h3>
   <div class="recommend-nums" id="recommendNums"></div>
 </div>
 
+<!-- 统计面板 -->
 <div class="stats-panel" id="statsPanel">
   <div style="margin-bottom:6px;color:#9a94b0;">▎数据概览</div>
   <div id="statsContent">尚未加载数据。</div>
-</div>
-
-<!-- ===== 页面底部：本次推荐理由（动态）+ 总体逻辑（静态） ===== -->
-<div class="explain-panel">
-
-  <!-- 动态区块：本次推荐具体理由 -->
-  <div class="current-reason" id="currentReasonBox">
-    <div class="cr-placeholder">💡 点击上方「🧠 推荐唯一号码」后，这里会显示本次号码的具体入选理由。</div>
-  </div>
-
-  <!-- 静态区块：总体运算逻辑 -->
-  <h3>📖 推荐号码是怎么来的？</h3>
-  <p class="intro">给 33 个红球、16 个蓝球挨个打分，分数最高的组合就是推荐号码。打分看下面几个角度，权重加起来 100%。</p>
-
-  <div class="section-title">🔴 红球（选 6 个）</div>
-  <div class="reason-item"><span class="pct">25%</span><span class="txt"><b>近期热度</b> —— 最近 20 期谁出得多，谁分高。看的是"最近手热不热"。</span></div>
-  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>中期热度</b> —— 最近 50 期谁出得稳，谁分高。防止只看眼前被偶然爆冷忽悠。</span></div>
-  <div class="reason-item"><span class="pct">15%</span><span class="txt"><b>长期热度</b> —— 150 期里总共出了多少次。长期常客，作为基准参考。</span></div>
-  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>遗漏价值</b> —— 多久没出了。憋得越久分越高，赌它"该出了"。</span></div>
-  <div class="reason-item"><span class="pct">20%</span><span class="txt"><b>连带关系</b> —— 上期出了某个号后，下期哪些号常跟着出。看号码之间的"朋友圈"。</span></div>
-
-  <div class="section-title blue">🔵 蓝球（选 1 个）</div>
-  <div class="reason-item"><span class="pct b">35%</span><span class="txt"><b>近期热度</b> —— 最近 20 期谁最常出。</span></div>
-  <div class="reason-item"><span class="pct b">25%</span><span class="txt"><b>长期热度</b> —— 150 期里谁是老常客。</span></div>
-  <div class="reason-item"><span class="pct b">40%</span><span class="txt"><b>遗漏价值</b> —— 谁憋得最久。蓝球只有 16 个号，憋久了更值得关注，所以权重拉高。</span></div>
-
-  <div class="footnote">
-    <b>一句大实话：</b>这个模型不是在"预测未来"，而是把「追热」「补冷」「看连带」三种民间思路量化后加权打分。双色球每期开奖都是独立随机事件，历史数据对下一期没有任何因果影响，打分<b>不会提高中奖概率</b>。摇奖按钮是纯随机演示，和推荐号码完全独立。所有内容仅供娱乐参考，理性购彩。
-  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -252,12 +176,12 @@
    1. 数据层
    ================================================================ */
 const DATA_BASE = 'https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data';
-const TARGET_PERIODS = 150;
 
-async function fetchRecent150() {
+async function fetchRecent100() {
   const currentYear = new Date().getFullYear();
-  const years = [currentYear, currentYear - 1, currentYear - 2];
+  const years = [currentYear, currentYear - 1];
   let all = [];
+
   for (const y of years) {
     try {
       const res = await fetch(`${DATA_BASE}/${y}.json?t=${Date.now()}`);
@@ -266,16 +190,18 @@ async function fetchRecent150() {
       if (json.data && Array.isArray(json.data)) {
         all = all.concat(json.data.map(d => ({ code: d.code, date: d.date, red: d.red, blue: d.blue })));
       }
-    } catch (e) { /* skip */ }
+    } catch (e) { }
   }
+
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
-  const recent = all.slice(0, TARGET_PERIODS).reverse();
-  if (recent.length < 100) throw new Error(`仅获取到 ${recent.length} 期，数据不足（目标 ${TARGET_PERIODS} 期）`);
+  const recent = all.slice(0, 100).reverse();
+
+  if (recent.length < 30) throw new Error(`仅获取到 ${recent.length} 期，数据不足`);
   return recent;
 }
 
 /* ================================================================
-   2. 算法层：返回每个号码的详细统计，供生成具体理由
+   2. 算法层
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -319,89 +245,43 @@ function computeScores(history) {
   const rOmiN = norm(redOmission, 34);
   const rTransN = norm(redTransitionScore, 34);
 
-  const redDetails = [];
+  const redScores = [];
   for (let r = 1; r <= 33; r++) {
-    const ws = 0.25 * rShortN[r], wm = 0.20 * rMidN[r], wa = 0.15 * rAllN[r],
-          wo = 0.20 * rOmiN[r], wt = 0.20 * rTransN[r];
-    redDetails.push({
-      num: r, score: ws + wm + wa + wo + wt,
-      raw: { short: redFreqShort[r], mid: redFreqMid[r], all: redFreqAll[r], omi: redOmission[r] },
-      weighted: { short: ws, mid: wm, all: wa, omi: wo, trans: wt }
-    });
+    const s = 0.25 * rShortN[r] + 0.20 * rMidN[r] + 0.15 * rAllN[r] + 0.20 * rOmiN[r] + 0.20 * rTransN[r];
+    redScores.push({ num: r, score: s });
   }
-  redDetails.sort((a, b) => b.score - a.score || a.num - b.num);
-  redDetails.forEach((d, i) => d.rank = i + 1);
 
   const bAllN = norm(blueFreqAll, 17);
   const bShortN = norm(blueFreqShort, 17);
   const bOmiN = norm(blueOmission, 17);
 
-  const blueDetails = [];
+  const blueScores = [];
   for (let b = 1; b <= 16; b++) {
-    const ws = 0.35 * bShortN[b], wa = 0.25 * bAllN[b], wo = 0.40 * bOmiN[b];
-    blueDetails.push({
-      num: b, score: ws + wa + wo,
-      raw: { short: blueFreqShort[b], all: blueFreqAll[b], omi: blueOmission[b] },
-      weighted: { short: ws, all: wa, omi: wo }
-    });
+    const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
+    blueScores.push({ num: b, score: s });
   }
-  blueDetails.sort((a, b) => b.score - a.score || a.num - b.num);
-  blueDetails.forEach((d, i) => d.rank = i + 1);
 
-  const topRed = redDetails.slice(0, 6).map(d => d.num).sort((a, b) => a - b);
-  const topBlue = blueDetails[0].num;
-  const hotRed = redDetails.slice(0, 5).map(d => d.num);
-  const coldRed = [...redDetails].sort((a, b) => a.score - b.score).slice(0, 5).map(d => d.num);
+  redScores.sort((a, b) => b.score - a.score || a.num - b.num);
+  const topRed = redScores.slice(0, 6).map(x => x.num).sort((a, b) => a - b);
 
-  return {
-    red: topRed, blue: topBlue,
-    redDetails, blueDetails,
-    hotRed, coldRed,
-    totalPeriods: n,
-    latestCode: history[n - 1].code
-  };
+  blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
+  const topBlue = blueScores[0].num;
+
+  const hotRed = redScores.slice(0, 5).map(x => x.num);
+  const coldRed = [...redScores].sort((a, b) => a.score - b.score).slice(0, 5).map(x => x.num);
+
+  return { red: topRed, blue: topBlue, hotRed, coldRed, totalPeriods: n, latestCode: history[n - 1].code };
 }
 
 /* ================================================================
-   3. 理由生成：找出每个入选号码贡献最大的 1~2 个因子
-   ================================================================ */
-function buildRedReason(d) {
-  const parts = [];
-  if (d.weighted.short > 0.04 && d.raw.short > 0)
-    parts.push({ w: d.weighted.short, text: `近20期出${d.raw.short}次，近期活跃` });
-  if (d.weighted.mid > 0.04 && d.raw.mid > 0)
-    parts.push({ w: d.weighted.mid, text: `近50期出${d.raw.mid}次，中期走势稳` });
-  if (d.weighted.all > 0.04 && d.raw.all > 0)
-    parts.push({ w: d.weighted.all, text: `150期累计出${d.raw.all}次，长期常客` });
-  if (d.weighted.omi > 0.04)
-    parts.push({ w: d.weighted.omi, text: d.raw.omi === 0 ? '最近一期刚出' : `已遗漏${d.raw.omi}期，冷号回补信号强` });
-  if (d.weighted.trans > 0.04)
-    parts.push({ w: d.weighted.trans, text: '历史连带关系强' });
-  parts.sort((a, b) => b.w - a.w);
-  const picked = parts.slice(0, 2).map(p => p.text);
-  return picked.length ? picked.join('；') : '各因子表现均衡';
-}
-
-function buildBlueReason(d) {
-  const parts = [];
-  if (d.weighted.omi > 0.04)
-    parts.push({ w: d.weighted.omi, text: d.raw.omi === 0 ? '最近一期刚出' : `已遗漏${d.raw.omi}期，憋得最久` });
-  if (d.weighted.short > 0.04 && d.raw.short > 0)
-    parts.push({ w: d.weighted.short, text: `近20期出${d.raw.short}次，近期活跃` });
-  if (d.weighted.all > 0.04 && d.raw.all > 0)
-    parts.push({ w: d.weighted.all, text: `150期累计出${d.raw.all}次，长期常客` });
-  parts.sort((a, b) => b.w - a.w);
-  const picked = parts.slice(0, 2).map(p => p.text);
-  return picked.length ? picked.join('；') : '各因子表现均衡';
-}
-
-/* ================================================================
-   4. UI 层
+   3. UI 层 & 复制逻辑
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
+const btnCopyDraw = document.getElementById('btnCopyDraw');
 const btnPick = document.getElementById('btnPick');
+const btnCopyRecommend = document.getElementById('btnCopyRecommend');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const statsContent = document.getElementById('statsContent');
@@ -410,11 +290,11 @@ const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
-const currentReasonBox = document.getElementById('currentReasonBox');
 
 let historyData = null;
 let modelResult = null;
 let isAnimating = false;
+let currentDrawResult = null; 
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -422,7 +302,28 @@ function toast(msg) {
   clearTimeout(toastEl._t);
   toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
+
+async function copyText(text, successMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  } catch (err) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      toast(successMsg);
+    } catch (e) {
+      toast('复制失败，请手动选择复制');
+    }
+    document.body.removeChild(textarea);
+  }
+}
+
 function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
 function shuffleTake(arr, count) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -431,6 +332,7 @@ function shuffleTake(arr, count) {
   }
   return a.slice(0, count);
 }
+
 function setBall(el, num, cls) {
   el.textContent = String(num).padStart(2, '0');
   el.className = `ball ${cls}`;
@@ -439,14 +341,17 @@ function setBall(el, num, cls) {
 function playDraw() {
   if (isAnimating) return;
   isAnimating = true;
-  btnDraw.disabled = true; btnPick.disabled = true;
+  btnDraw.disabled = true;
+  btnPick.disabled = true;
+  btnCopyDraw.disabled = true; 
   recommendBox.classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
   const blueBall = blueRow.querySelector('.ball');
 
   redBalls.forEach(b => { b.classList.add('rolling'); b.textContent = '??'; });
-  blueBall.classList.add('rolling'); blueBall.textContent = '??';
+  blueBall.classList.add('rolling');
+  blueBall.textContent = '??';
 
   const rollTimer = setInterval(() => {
     redBalls.forEach(b => { b.textContent = String(randomInt(1, 33)).padStart(2, '0'); });
@@ -460,6 +365,8 @@ function playDraw() {
 
     const finalRed = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6).sort((a, b) => a - b);
     const finalBlue = randomInt(1, 16);
+    
+    currentDrawResult = { red: finalRed, blue: finalBlue };
 
     finalRed.forEach((num, i) => {
       setTimeout(() => {
@@ -478,63 +385,34 @@ function playDraw() {
     setTimeout(() => {
       isAnimating = false;
       btnDraw.disabled = false;
-      btnPick.disabled = !modelResult;
+      btnPick.disabled = false;
+      btnCopyDraw.disabled = false; 
     }, finalRed.length * 180 + 700);
+
   }, 1200);
 }
 
 function showRecommend() {
   if (!modelResult) { toast('模型尚未就绪'); return; }
-  const { red, blue, redDetails, blueDetails, totalPeriods } = modelResult;
-
-  // 上方推荐号码
+  const { red, blue } = modelResult;
   recommendNums.innerHTML =
     `红球：<strong>${red.map(n => String(n).padStart(2, '0')).join(' · ')}</strong><br>` +
     `蓝球：<strong>${String(blue).padStart(2, '0')}</strong>`;
+
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => setBall(redBalls[i], num, 'red'));
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
+
   recommendBox.classList.add('show');
-
-  // ===== 底部：本次推荐逐条理由 =====
-  const redMap = new Map(redDetails.map(d => [d.num, d]));
-  const blueMap = new Map(blueDetails.map(d => [d.num, d]));
-
-  let html = `<div class="cr-head">🎯 本次推荐号码的理由（样本 ${totalPeriods} 期）</div>`;
-  html += `<div class="cr-nums">红球：${red.map(n => String(n).padStart(2, '0')).join(' · ')}　｜　蓝球：${String(blue).padStart(2, '0')}</div>`;
-
-  red.forEach(num => {
-    const d = redMap.get(num);
-    html += `<div class="cr-item">
-      <span class="cr-num r">${String(num).padStart(2, '0')}</span>
-      <span class="cr-txt">${buildRedReason(d)}</span>
-      <span class="cr-rank">红球第 ${d.rank} 名</span>
-    </div>`;
-  });
-
-  const bd = blueMap.get(blue);
-  html += `<div class="cr-item">
-    <span class="cr-num b">${String(blue).padStart(2, '0')}</span>
-    <span class="cr-txt">${buildBlueReason(bd)}</span>
-    <span class="cr-rank">蓝球第 ${bd.rank} 名</span>
-  </div>`;
-
-  html += `<div class="cr-summary">
-    一句话：这 6 个红球是 33 个号里综合分最高的 6 个，蓝球是 16 个里综合分最高的 1 个。每行末尾标注了它在同类号码中的综合分排名。
-  </div>`;
-
-  currentReasonBox.innerHTML = html;
+  btnCopyDraw.disabled = true; 
 }
 
-/* ================================================================
-   5. 初始化
-   ================================================================ */
 async function init() {
   dotData.className = 'dot';
-  statusData.textContent = `正在获取近 ${TARGET_PERIODS} 期数据…`;
+  statusData.textContent = '正在获取近 100 期数据…';
 
   try {
-    historyData = await fetchRecent150();
+    historyData = await fetchRecent100();
     dotData.className = 'dot ok';
     statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}）`;
 
@@ -556,9 +434,8 @@ async function init() {
       <br>
       <span style="color:#c0bcd0;">相对冷号（模型后 5）：</span>
       ${modelResult.coldRed.map(n => `<span class="tag">${String(n).padStart(2,'0')}</span>`).join('')}
-      <br>
-      <span style="font-size:11px;color:#5a5470;">评分因子：短期频率 25% · 中期频率 20% · 全期频率 15% · 遗漏价值 20% · 一阶转移倾向 20%</span>
     `;
+
   } catch (e) {
     dotData.className = 'dot err';
     statusData.textContent = '数据获取失败：' + e.message;
@@ -569,10 +446,30 @@ async function init() {
   }
 }
 
+/* ================================================================
+   4. 事件绑定（修改了这里的输出格式）
+   ================================================================ */
 btnDraw.addEventListener('click', playDraw);
+
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
+});
+
+// 复制摇奖号码
+btnCopyDraw.addEventListener('click', () => {
+  if (!currentDrawResult) return;
+  const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
+  const bStr = String(currentDrawResult.blue).padStart(2, '0');
+  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 摇奖号码已复制！');
+});
+
+// 复制推荐号码
+btnCopyRecommend.addEventListener('click', () => {
+  if (!modelResult) return;
+  const rStr = modelResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
+  const bStr = String(modelResult.blue).padStart(2, '0');
+  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
 });
 
 init();
