@@ -129,15 +129,55 @@
   .reason-num.blue { background: rgba(9, 132, 227, 0.4); color: #74b9ff; }
   .reason-text { flex: 1; color: #b0aabf; font-size: 12px; word-break: break-all;}
 
-  /* 数据统计 */
+  /* 数据统计面板 */
   .stats-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.025);
     border-radius: 16px; padding: 16px 18px; font-size: 12px; color: #7a7490; line-height: 1.8;
+    margin-bottom: 16px;
   }
   .stats-panel .tag {
     display: inline-block; background: rgba(255,255,255,0.06); border-radius: 6px;
     padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 11px; color: #a09ab8;
   }
+
+  /* 最新一期开奖面板 */
+  .latest-panel {
+    width: 100%; max-width: 620px; background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+    padding: 16px 18px; display: none;
+  }
+  .latest-panel.show { display: block; }
+  .latest-header {
+    display: flex; justify-content: space-between; align-items: center; 
+    margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px;
+  }
+  .latest-title { font-size: 13px; color: #e8e4f0; font-weight: 600; letter-spacing: 1px; }
+  .latest-info { font-size: 11px; color: #6a6480; }
+  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .mini-ball {
+    width: 32px; height: 32px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .mini-ball.red {
+    background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%);
+    box-shadow: 0 2px 8px #c0392b44;
+    color: #fff;
+  }
+  .mini-ball.blue {
+    background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%);
+    box-shadow: 0 2px 8px #0984e344;
+    color: #fff;
+  }
+
+  /* 新增：下次开奖提示 */
+  .next-draw-tip {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #9a94b0; flex-wrap: wrap; gap: 6px;
+  }
+  .next-draw-tip b { color: #f0c27f; font-weight: 600; }
 
   .toast {
     position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -155,6 +195,9 @@
     .ball { width: 44px; height: 44px; font-size: 18px; }
     .ball-row { gap: 6px; }
     .stage { padding: 20px 10px; }
+    .mini-ball { width: 28px; height: 28px; font-size: 12px; }
+    .latest-balls { gap: 6px; }
+    .next-draw-tip { flex-direction: column; align-items: flex-start; gap: 4px; }
   }
 
   @media (max-width: 380px) {
@@ -208,17 +251,33 @@
   </div>
 </div>
 
-<!-- 统计面板 -->
+<!-- 数据统计面板 -->
 <div class="stats-panel" id="statsPanel">
   <div style="margin-bottom:6px;color:#9a94b0;">▎数据概览</div>
   <div id="statsContent">尚未加载数据。</div>
+</div>
+
+<!-- 最新开奖信息面板 -->
+<div class="latest-panel" id="latestPanel">
+  <div class="latest-header">
+    <span class="latest-title">▎最新开奖信息</span>
+    <span class="latest-info" id="latestInfo"></span>
+  </div>
+  <div class="latest-balls" id="latestBalls">
+    <!-- JS 会在这里渲染最新的红球和蓝球 -->
+  </div>
+  <!-- 新增：下次开奖提示 -->
+  <div class="next-draw-tip" id="nextDrawTip">
+    <span>⏰ 下次开奖：<b id="nextDrawDate">计算中…</b></span>
+    <span id="countdownText" style="color:#2ed573; font-weight:600;"></span>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================================================================
-   1. 数据层 —— 多数据源自动切换版本（含源名称反馈）
+   1. 数据层 —— 多数据源自动切换版本
    ================================================================ */
 
 const DATA_SOURCES = [
@@ -251,7 +310,6 @@ async function fetchDataFromSources(year) {
       
       if (Array.isArray(data) && data.length > 0 && data[0].red && data[0].blue) {
         console.log(`✅ 数据获取成功，来源: ${source.name} (${year})`);
-        // 核心改动：不仅返回数据，还返回当前使用的源名称
         return { data, sourceName: source.name };
       }
     } catch (e) {
@@ -265,11 +323,10 @@ async function fetchRecent100() {
   const currentYear = new Date().getFullYear();
   const years = [currentYear, currentYear - 1];
   let all = [];
-  let usedSources = new Set(); // 用来收集本次用到了哪些源
+  let usedSources = new Set();
 
   for (const y of years) {
     try {
-      // 接收返回的对象
       const result = await fetchDataFromSources(y);
       const yearData = result.data;
       usedSources.add(result.sourceName); 
@@ -294,7 +351,6 @@ async function fetchRecent100() {
     throw new Error(`仅获取到 ${recent.length} 期数据，不足 30 期，无法计算`);
   }
   
-  // 把用到的源拼成字符串返回（比如 "主源" 或 "主源 + 备源 1"）
   return { 
     data: recent, 
     sourceInfo: Array.from(usedSources).join(' + ') 
@@ -422,6 +478,11 @@ const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const reasonList = document.getElementById('reasonList');
 const statsContent = document.getElementById('statsContent');
+const latestPanel = document.getElementById('latestPanel');
+const latestInfo = document.getElementById('latestInfo');
+const latestBalls = document.getElementById('latestBalls');
+const nextDrawDate = document.getElementById('nextDrawDate');
+const countdownText = document.getElementById('countdownText');
 const statusData = document.getElementById('statusData');
 const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
@@ -433,6 +494,7 @@ let modelResult = null;
 let isAnimating = false;
 let currentDrawResult = null; 
 let currentDisplayType = null; 
+let countdownInterval = null;
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -561,17 +623,90 @@ function showRecommend() {
   btnCopyUnified.textContent = '📋 复制推荐号'; 
 }
 
+// ================= 新增：下次开奖日期计算逻辑 =================
+function isHoliday(date) {
+  const y = date.getFullYear();
+  const m = date.getMonth() + 1;
+  const d = date.getDate();
+  // 2026年春节休市：2月14日 - 2月23日
+  if (y === 2026 && m === 2 && d >= 14 && d <= 23) return true;
+  // 2026年国庆休市：10月1日 - 10月4日
+  if (y === 2026 && m === 10 && d >= 1 && d <= 4) return true;
+  // 可在此处继续追加后续年份的休市日期
+  return false;
+}
+
+function getNextDrawDate() {
+  // 开奖时间为每周二、四、日 21:15
+  const dayMap = { 0: '日', 2: '二', 4: '四' }; 
+  let now = new Date();
+  
+  for (let i = 0; i < 30; i++) {
+    let checkDate = new Date(now);
+    checkDate.setDate(now.getDate() + i);
+    
+    const dayOfWeek = checkDate.getDay();
+    if (dayMap[dayOfWeek]) {
+      if (i === 0) {
+        // 今天就是开奖日，判断是否已过 21:15
+        const deadline = new Date(now);
+        deadline.setHours(21, 15, 0, 0);
+        if (now > deadline) continue; // 已过时间，看下一天
+      }
+      
+      if (!isHoliday(checkDate)) {
+        const y = checkDate.getFullYear();
+        const m = String(checkDate.getMonth() + 1).padStart(2, '0');
+        const d = String(checkDate.getDate()).padStart(2, '0');
+        return {
+          dateObj: checkDate,
+          dateStr: `${y}-${m}-${d} (星期${dayMap[dayOfWeek]})`,
+          weekDay: dayMap[dayOfWeek]
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function updateCountdown() {
+  const next = getNextDrawDate();
+  if (!next) return;
+  
+  nextDrawDate.textContent = `${next.dateStr} 21:15`;
+  
+  const now = new Date();
+  const target = new Date(next.dateObj);
+  target.setHours(21, 15, 0, 0);
+  
+  const diff = target - now;
+  if (diff <= 0) {
+    countdownText.textContent = '即将开奖';
+    return;
+  }
+  
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  
+  let cdStr = '距开奖还有：';
+  if (days > 0) cdStr += `${days}天`;
+  if (hours > 0 || days > 0) cdStr += `${hours}小时`;
+  cdStr += `${minutes}分`;
+  
+  countdownText.textContent = cdStr;
+}
+// =============================================================
+
 async function init() {
   dotData.className = 'dot';
   statusData.textContent = '正在获取近 100 期数据…';
 
   try {
-    // 接收包含源信息的结果
     const fetchResult = await fetchRecent100();
     historyData = fetchResult.data; 
     
     dotData.className = 'dot ok';
-    // 在状态栏中显示数据源
     statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}） | 源: ${fetchResult.sourceInfo}`;
 
     statusAlgo.textContent = '正在计算加权评分…';
@@ -583,6 +718,7 @@ async function init() {
     btnDraw.disabled = false;
     btnPick.disabled = false;
 
+    // 渲染数据概览
     statsContent.innerHTML = `
       <span class="tag">样本 ${modelResult.totalPeriods} 期</span>
       <span class="tag">最新期号 ${modelResult.latestCode}</span>
@@ -593,6 +729,24 @@ async function init() {
       <span style="color:#c0bcd0;">相对冷号（模型后 5）：</span>
       ${modelResult.coldRed.map(n => `<span class="tag">${String(n).padStart(2,'0')}</span>`).join('')}
     `;
+
+    // 渲染最新一期开奖信息
+    const latestDraw = historyData[historyData.length - 1];
+    latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
+    
+    let ballsHtml = '';
+    latestDraw.red.forEach(n => {
+      ballsHtml += `<div class="mini-ball red">${String(n).padStart(2, '0')}</div>`;
+    });
+    ballsHtml += `<div class="mini-ball blue">${String(latestDraw.blue).padStart(2, '0')}</div>`;
+    latestBalls.innerHTML = ballsHtml;
+    
+    latestPanel.classList.add('show');
+
+    // 启动下次开奖倒计时
+    updateCountdown();
+    if (countdownInterval) clearInterval(countdownInterval);
+    countdownInterval = setInterval(updateCountdown, 30000); // 每30秒刷新一次倒计时
 
   } catch (e) {
     dotData.className = 'dot err';
