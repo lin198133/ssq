@@ -67,22 +67,27 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
+  /* 盘面鉴定条 */
+  .eval-bar {
+    margin-top: 18px; padding: 12px 16px; background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 12px; line-height: 1.6; text-align: left; display: none;
+  }
+  .eval-bar.show { display: block; animation: fadeUp .4s ease; }
+  .eval-title { color: #f0c27f; font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+  .eval-desc { color: #b0aabf; margin-bottom: 4px;}
+  .eval-math { color: #74b9ff; font-size: 11px; margin-bottom: 6px; }
+  .eval-special { margin-top: 4px; color: #fc5c7d; font-weight: 600; font-size: 12px; }
+
   /* 按钮组 */
   .btn-group { 
-    display: flex; 
-    gap: 12px; 
-    margin-bottom: 26px; 
-    flex-wrap: wrap; 
-    justify-content: center;
-    width: 100%;
-    max-width: 620px;
+    display: flex; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center;
+    width: 100%; max-width: 620px;
   }
   .btn-group button {
-    flex: 1 1 0; 
-    min-width: 130px;
+    flex: 1 1 45%; /* 默认 2x2 布局 */
     padding: 12px 10px;
-    font-size: 14px;
-    border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    font-size: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
@@ -129,6 +134,40 @@
   .reason-num.blue { background: rgba(9, 132, 227, 0.4); color: #74b9ff; }
   .reason-text { flex: 1; color: #b0aabf; font-size: 12px; word-break: break-all;}
 
+  /* 回测面板 */
+  .backtest-panel {
+    width: 100%; max-width: 620px; background: rgba(116, 185, 255, 0.05);
+    border: 1px solid rgba(116, 185, 255, 0.2); border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 24px; display: none;
+  }
+  .backtest-panel.show { display: block; animation: fadeUp .5s ease; }
+  .backtest-title { font-size: 14px; color: #74b9ff; margin-bottom: 6px; font-weight: 600; }
+  .backtest-desc { font-size: 12px; color: #8a84a0; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;}
+  .backtest-list { font-size: 12px; color: #b0aabf; line-height: 1.8; margin-bottom: 12px; max-height: 300px; overflow-y: auto;}
+  .backtest-item { 
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px dashed rgba(255,255,255,0.05); padding: 10px 0; gap: 10px;
+  }
+  .bt-code { flex-shrink: 0; width: 70px; color: #e8e4f0; font-weight: 600; }
+  .bt-nums { flex: 1; color: #7a7490; text-align: left; line-height: 1.6;}
+  .bt-result { flex-shrink: 0; width: 95px; text-align: right; font-weight: 600; }
+  
+  .backtest-summary { 
+    background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; 
+    font-size: 13px; color: #f0c27f; text-align: center; line-height: 1.6;
+  }
+  
+  /* 高亮命中数字的样式 */
+  .bt-num { display: inline-block; padding: 0 3px; margin: 0 1px; border-radius: 3px; }
+  .bt-num.hit-red {
+    color: #fff; background: #c0392b; font-weight: bold;
+    box-shadow: 0 0 8px #c0392b88;
+  }
+  .bt-num.hit-blue {
+    color: #fff; background: #0984e3; font-weight: bold;
+    box-shadow: 0 0 8px #0984e388;
+  }
+
   /* 数据统计面板 */
   .stats-panel {
     width: 100%; max-width: 620px; background: rgba(255,255,255,0.025);
@@ -153,7 +192,7 @@
   }
   .latest-title { font-size: 13px; color: #e8e4f0; font-weight: 600; letter-spacing: 1px; }
   .latest-info { font-size: 11px; color: #6a6480; }
-  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;}
   .mini-ball {
     width: 32px; height: 32px; border-radius: 50%; display: flex;
     align-items: center; justify-content: center;
@@ -170,7 +209,17 @@
     color: #fff;
   }
 
-  /* 新增：下次开奖提示 */
+  /* 新增：模型复盘对比 */
+  .predict-review {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed rgba(255,255,255,0.08);
+    font-size: 12px; color: #9a94b0; text-align: left; line-height: 1.6;
+    display: none;
+  }
+  .predict-review.show { display: block; }
+  .review-highlight { color: #2ed573; font-weight: bold; }
+
+  /* 下次开奖提示 */
   .next-draw-tip {
     margin-top: 12px; padding-top: 10px;
     border-top: 1px dashed rgba(255,255,255,0.1);
@@ -190,18 +239,21 @@
   /* 媒体查询 */
   @media (max-width: 600px) {
     .status-bar { flex-direction: column; align-items: center; gap: 8px; }
-    .btn-group button { flex: 1 1 45%; min-width: 110px; font-size: 13px;}
-    .btn-group button:last-child { flex: 1 1 100%; }
     .ball { width: 44px; height: 44px; font-size: 18px; }
     .ball-row { gap: 6px; }
     .stage { padding: 20px 10px; }
     .mini-ball { width: 28px; height: 28px; font-size: 12px; }
     .latest-balls { gap: 6px; }
     .next-draw-tip { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .btn-group button { font-size: 13px; padding: 12px 6px; }
+    
+    .backtest-item { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .bt-code { width: auto; margin-bottom: 4px; }
+    .bt-nums { margin-bottom: 4px; }
+    .bt-result { width: auto; text-align: left; }
   }
 
   @media (max-width: 380px) {
-    .btn-group button { flex: 1 1 100%; }
     .ball { width: 38px; height: 38px; font-size: 16px; }
     .ball-row { gap: 4px; }
   }
@@ -228,12 +280,21 @@
   <div class="ball-row" id="blueRow">
     <div class="ball blue">?</div>
   </div>
+  
+  <!-- 盘面鉴定条 -->
+  <div class="eval-bar" id="evalBar">
+    <div class="eval-title">▎盘面鉴定</div>
+    <div class="eval-desc" id="evalDesc"></div>
+    <div class="eval-math" id="evalMath"></div>
+    <div class="eval-special" id="evalSpecial"></div>
+  </div>
 </div>
 
 <!-- 操作按钮区 -->
 <div class="btn-group">
   <button class="btn-draw" id="btnDraw" disabled>🎲 摇 奖</button>
   <button class="btn-pick" id="btnPick" disabled>🧠 推荐唯一号码</button>
+  <button class="btn-pick" id="btnBacktest" disabled>📉 推荐号战绩</button>
   <button class="btn-pick" id="btnCopyUnified" disabled>📋 复制当前号码</button>
 </div>
 
@@ -244,11 +305,18 @@
   </h3>
   <div class="recommend-nums" id="recommendNums"></div>
   
-  <!-- 推荐理由展示区 -->
   <div class="reason-panel" id="reasonPanel">
     <div class="reason-title">▎底层数学逻辑与入选解析</div>
     <div id="reasonList"></div>
   </div>
+</div>
+
+<!-- 回测结果面板 -->
+<div class="backtest-panel" id="backtestPanel">
+  <div class="backtest-title">▎【唯一推荐号】历史战绩单</div>
+  <div class="backtest-desc">假如你过去 10 期都照着这个模型买，结果是这样的：</div>
+  <div class="backtest-list" id="backtestList"></div>
+  <div class="backtest-summary" id="backtestSummary"></div>
 </div>
 
 <!-- 数据统计面板 -->
@@ -263,10 +331,14 @@
     <span class="latest-title">▎最新开奖信息</span>
     <span class="latest-info" id="latestInfo"></span>
   </div>
-  <div class="latest-balls" id="latestBalls">
-    <!-- JS 会在这里渲染最新的红球和蓝球 -->
+  <div class="latest-balls" id="latestBalls"></div>
+  
+  <!-- 新增：上一期推荐号的战况 -->
+  <div class="predict-review" id="predictReview">
+    <div style="margin-bottom:4px; color:#e8e4f0;">📊 上期模型推演复盘：</div>
+    <div id="reviewText"></div>
   </div>
-  <!-- 新增：下次开奖提示 -->
+
   <div class="next-draw-tip" id="nextDrawTip">
     <span>⏰ 下次开奖：<b id="nextDrawDate">计算中…</b></span>
     <span id="countdownText" style="color:#2ed573; font-weight:600;"></span>
@@ -277,9 +349,8 @@
 
 <script>
 /* ================================================================
-   1. 数据层 —— 多数据源自动切换版本
+   1. 数据层
    ================================================================ */
-
 const DATA_SOURCES = [
   {
     name: '主源',
@@ -309,12 +380,9 @@ async function fetchDataFromSources(year) {
       const data = source.parse(json);
       
       if (Array.isArray(data) && data.length > 0 && data[0].red && data[0].blue) {
-        console.log(`✅ 数据获取成功，来源: ${source.name} (${year})`);
         return { data, sourceName: source.name };
       }
-    } catch (e) {
-      console.warn(`⚠️ 数据源 "${source.name}" 获取 ${year} 年数据失败，尝试下一个...`, e.message);
-    }
+    } catch (e) { }
   }
   throw new Error(`所有数据源均无法获取 ${year} 年的数据`);
 }
@@ -337,28 +405,19 @@ async function fetchRecent100() {
         blue: d.blue || d.blueBall || Number(d.blueBall),
         date: d.date || d.openTime || ''
       }));
-      
       all = all.concat(normalized);
-    } catch (e) {
-      console.error(`⚠️ 获取 ${y} 年数据时所有源均失败:`, e.message);
-    }
+    } catch (e) { }
   }
 
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
   const recent = all.slice(0, 100).reverse();
 
-  if (recent.length < 30) {
-    throw new Error(`仅获取到 ${recent.length} 期数据，不足 30 期，无法计算`);
-  }
-  
-  return { 
-    data: recent, 
-    sourceInfo: Array.from(usedSources).join(' + ') 
-  };
+  if (recent.length < 30) throw new Error(`数据不足30期`);
+  return { data: recent, sourceInfo: Array.from(usedSources).join(' + ') };
 }
 
 /* ================================================================
-   2. 算法层 (完全不变)
+   2. 算法层
    ================================================================ */
 function computeScores(history) {
   const n = history.length;
@@ -441,17 +500,11 @@ function computeScores(history) {
   for (let b = 1; b <= 16; b++) {
     const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
     blueScores.push({ num: b, score: s });
-
     const omi = blueOmission[b];
     const fShort = blueFreqShort[b];
-
-    if (bOmiN[b] > 0.7) {
-      blueReasons[b] = `<b>【冷极必反】</b> 遗漏期数达 ${omi} 期，处于极高概率回补区`;
-    } else if (bShortN[b] > 0.5) {
-      blueReasons[b] = `<b>【顺势追击】</b> 近20期现身 ${fShort} 次，短期动能强劲`;
-    } else {
-      blueReasons[b] = `<b>【均值回归】</b> 契合历史中位数，攻守兼备型指标`;
-    }
+    if (bOmiN[b] > 0.7) blueReasons[b] = `<b>【冷极必反】</b> 遗漏期数达 ${omi} 期，处于极高概率回补区`;
+    else if (bShortN[b] > 0.5) blueReasons[b] = `<b>【顺势追击】</b> 近20期现身 ${fShort} 次，短期动能强劲`;
+    else blueReasons[b] = `<b>【均值回归】</b> 契合历史中位数，攻守兼备型指标`;
   }
 
   redScores.sort((a, b) => b.score - a.score || a.num - b.num);
@@ -467,12 +520,122 @@ function computeScores(history) {
 }
 
 /* ================================================================
-   3. UI 层 & 统一复制逻辑
+   3. 科学玩法：盘面鉴定 & 回测高亮
+   ================================================================ */
+function analyzeNumbers(red, blue) {
+  const sum = red.reduce((a, b) => a + b, 0);
+  const oddCount = red.filter(n => n % 2 !== 0).length;
+  
+  let sumEval = sum < 90 ? "号码偏小，小号出得多" : (sum > 120 ? "号码偏大，大号出得多" : "不大不小，刚刚好");
+  let oddEval = oddCount === 3 ? "3单3双，搭配得特别好" : ((oddCount === 2 || oddCount === 4) ? "单双比例很正常" : "单数或双数太多啦");
+
+  const diffs = new Set();
+  for(let i=0; i<red.length; i++) {
+    for(let j=i+1; j<red.length; j++) { diffs.add(red[j] - red[i]); }
+  }
+  const ac = diffs.size - (red.length - 1);
+  let scatterEval = ac >= 6 ? "号码分得很开，不扎堆" : "号码挤在一块了";
+
+  const specials = [];
+  let hasConsecutive = false;
+  for (let i = 0; i < red.length - 1; i++) {
+    if (red[i+1] - red[i] === 1) { hasConsecutive = true; break; }
+  }
+  if (hasConsecutive) specials.push("有连号");
+  
+  const tails = red.map(n => n % 10);
+  const tailCounts = {};
+  let hasSameTail = false;
+  tails.forEach(t => { tailCounts[t] = (tailCounts[t] || 0) + 1; if (tailCounts[t] >= 2) hasSameTail = true; });
+  if (hasSameTail) specials.push("尾数一样");
+  if (blue === 1 || blue === 16) specials.push("蓝球出顶/底");
+
+  return {
+    desc: `加起来是 <b>${sum}</b>（${sumEval}），单双数比例 <b>${oddCount}:${6-oddCount}</b>（${oddEval}）。`,
+    math: `✨ 号码间距：<b>${scatterEval}</b> ｜ 🎈 偏向：<b>${sum > 102 ? '偏大号' : '偏小号'}</b>`,
+    specialText: specials.length > 0 ? `🔥 特殊形态：这组号居然 <b>${specials.join(" 而且 ")}</b>！` : ""
+  };
+}
+
+function runBacktest() {
+  if (!historyData || historyData.length < 30) { toast('数据不足，无法回测'); return; }
+  
+  const totalToTest = 10;
+  const startIdx = historyData.length - totalToTest;
+  let html = '';
+  let totalHitRed = 0;
+  let totalHitBlue = 0;
+
+  for (let i = 0; i < totalToTest; i++) {
+    const trainData = historyData.slice(0, startIdx + i);
+    const realDraw = historyData[startIdx + i];
+    const predict = computeScores(trainData);
+    
+    const hitRedArr = predict.red.filter(r => realDraw.red.includes(r));
+    const hitBlue = predict.blue === realDraw.blue ? 1 : 0;
+    
+    totalHitRed += hitRedArr.length;
+    totalHitBlue += hitBlue;
+
+    const realRedStr = realDraw.red.map(n => {
+      const isHit = predict.red.includes(n);
+      return `<span class="bt-num ${isHit ? 'hit-red' : ''}">${String(n).padStart(2,'0')}</span>`;
+    }).join(' ');
+    const realBlueStr = `<span class="bt-num ${hitBlue ? 'hit-blue' : ''}">${String(realDraw.blue).padStart(2,'0')}</span>`;
+
+    const predRedStr = predict.red.map(n => {
+      const isHit = realDraw.red.includes(n);
+      return `<span class="bt-num ${isHit ? 'hit-red' : ''}">${String(n).padStart(2,'0')}</span>`;
+    }).join(' ');
+    const predBlueStr = `<span class="bt-num ${hitBlue ? 'hit-blue' : ''}">${String(predict.blue).padStart(2,'0')}</span>`;
+    
+    const totalHit = hitRedArr.length + hitBlue;
+    let resultText = '';
+    if (totalHit === 0) {
+      resultText = `<span style="color:#ff4757;">🎯 完美避开</span>`;
+    } else if (hitRedArr.length >= 3 || hitBlue) {
+      resultText = `<span style="color:#f0c27f;">🎉 逮住 ${hitRedArr.length}红 ${hitBlue}蓝</span>`;
+    } else {
+      resultText = `<span style="color:#2ed573;">😅 逮住 ${hitRedArr.length}红 ${hitBlue}蓝</span>`;
+    }
+
+    html += `
+      <div class="backtest-item">
+        <div class="bt-code">第 ${realDraw.code} 期</div>
+        <div class="bt-nums">
+          <div style="color:#e8e4f0;">实际开：${realRedStr} + ${realBlueStr}</div>
+          <div>推荐号：${predRedStr} + ${predBlueStr}</div>
+        </div>
+        <div class="bt-result">${resultText}</div>
+      </div>
+    `;
+  }
+
+  const avgRed = (totalHitRed / totalToTest).toFixed(1);
+  const avgBlue = (totalHitBlue / totalToTest).toFixed(1);
+
+  let summaryText = '';
+  if (avgRed >= 2 || avgBlue >= 0.5) {
+     summaryText = `📈 <b>回测总结：</b>若过去 10 期照此购买，平均每期能蒙中 <span style="color:#fc5c7d;font-size:14px;">${avgRed}</span> 个红球，<span style="color:#74b9ff;font-size:14px;">${avgBlue}</span> 个蓝球。（模型正常发挥）`;
+  } else {
+     summaryText = `📉 <b>回测总结：</b>这10期有点拉胯，平均每期只抓到 <span style="color:#fc5c7d;font-size:14px;">${avgRed}</span> 个红球，<span style="color:#74b9ff;font-size:14px;">${avgBlue}</span> 个蓝球。（毕竟随机，仅供参考）`;
+  }
+
+  document.getElementById('backtestList').innerHTML = html;
+  document.getElementById('backtestSummary').innerHTML = summaryText;
+  document.getElementById('backtestPanel').classList.add('show');
+  
+  document.getElementById('backtestPanel').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ================================================================
+   4. UI 层 & 统一复制逻辑
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const btnDraw = document.getElementById('btnDraw');
 const btnPick = document.getElementById('btnPick');
+const btnBacktest = document.getElementById('btnBacktest');
 const btnCopyUnified = document.getElementById('btnCopyUnified');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
@@ -488,6 +651,12 @@ const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
+const evalBar = document.getElementById('evalBar');
+const evalDesc = document.getElementById('evalDesc');
+const evalMath = document.getElementById('evalMath');
+const evalSpecial = document.getElementById('evalSpecial');
+const predictReview = document.getElementById('predictReview');
+const reviewText = document.getElementById('reviewText');
 
 let historyData = null;
 let modelResult = null;
@@ -515,15 +684,12 @@ async function copyText(text, successMsg) {
     try {
       document.execCommand('copy');
       toast(successMsg);
-    } catch (e) {
-      toast('复制失败，请手动选择复制');
-    }
+    } catch (e) { toast('复制失败'); }
     document.body.removeChild(textarea);
   }
 }
 
 function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-
 function shuffleTake(arr, count) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -532,10 +698,23 @@ function shuffleTake(arr, count) {
   }
   return a.slice(0, count);
 }
-
 function setBall(el, num, cls) {
   el.textContent = String(num).padStart(2, '0');
   el.className = `ball ${cls}`;
+}
+
+function renderEval(red, blue) {
+  const evalResult = analyzeNumbers(red, blue);
+  evalDesc.innerHTML = evalResult.desc;
+  evalMath.innerHTML = evalResult.math;
+  
+  if (evalResult.specialText) {
+    evalSpecial.innerHTML = evalResult.specialText;
+    evalSpecial.style.display = 'block';
+  } else {
+    evalSpecial.style.display = 'none';
+  }
+  evalBar.classList.add('show');
 }
 
 function playDraw() {
@@ -543,9 +722,12 @@ function playDraw() {
   isAnimating = true;
   btnDraw.disabled = true;
   btnPick.disabled = true;
+  btnBacktest.disabled = true;
   btnCopyUnified.disabled = true; 
   btnCopyUnified.textContent = '📋 复制当前号码'; 
   recommendBox.classList.remove('show');
+  evalBar.classList.remove('show');
+  document.getElementById('backtestPanel').classList.remove('show');
 
   const redBalls = redRow.querySelectorAll('.ball');
   const blueBall = blueRow.querySelector('.ball');
@@ -588,8 +770,11 @@ function playDraw() {
       isAnimating = false;
       btnDraw.disabled = false;
       btnPick.disabled = false;
+      btnBacktest.disabled = false;
       btnCopyUnified.disabled = false; 
       btnCopyUnified.textContent = '📋 复制摇奖号'; 
+      
+      renderEval(finalRed, finalBlue);
     }, finalRed.length * 180 + 700);
 
   }, 1200);
@@ -621,82 +806,60 @@ function showRecommend() {
   currentDisplayType = 'recommend'; 
   btnCopyUnified.disabled = false;
   btnCopyUnified.textContent = '📋 复制推荐号'; 
+
+  renderEval(red, blue);
 }
 
-// ================= 新增：下次开奖日期计算逻辑 =================
+// ================= 下次开奖日期计算 =================
 function isHoliday(date) {
   const y = date.getFullYear();
   const m = date.getMonth() + 1;
   const d = date.getDate();
-  // 2026年春节休市：2月14日 - 2月23日
   if (y === 2026 && m === 2 && d >= 14 && d <= 23) return true;
-  // 2026年国庆休市：10月1日 - 10月4日
   if (y === 2026 && m === 10 && d >= 1 && d <= 4) return true;
-  // 可在此处继续追加后续年份的休市日期
   return false;
 }
-
 function getNextDrawDate() {
-  // 开奖时间为每周二、四、日 21:15
   const dayMap = { 0: '日', 2: '二', 4: '四' }; 
   let now = new Date();
-  
   for (let i = 0; i < 30; i++) {
     let checkDate = new Date(now);
     checkDate.setDate(now.getDate() + i);
-    
     const dayOfWeek = checkDate.getDay();
     if (dayMap[dayOfWeek]) {
       if (i === 0) {
-        // 今天就是开奖日，判断是否已过 21:15
         const deadline = new Date(now);
         deadline.setHours(21, 15, 0, 0);
-        if (now > deadline) continue; // 已过时间，看下一天
+        if (now > deadline) continue; 
       }
-      
       if (!isHoliday(checkDate)) {
         const y = checkDate.getFullYear();
         const m = String(checkDate.getMonth() + 1).padStart(2, '0');
         const d = String(checkDate.getDate()).padStart(2, '0');
-        return {
-          dateObj: checkDate,
-          dateStr: `${y}-${m}-${d} (星期${dayMap[dayOfWeek]})`,
-          weekDay: dayMap[dayOfWeek]
-        };
+        return { dateObj: checkDate, dateStr: `${y}-${m}-${d} (星期${dayMap[dayOfWeek]})` };
       }
     }
   }
   return null;
 }
-
 function updateCountdown() {
   const next = getNextDrawDate();
   if (!next) return;
-  
   nextDrawDate.textContent = `${next.dateStr} 21:15`;
-  
   const now = new Date();
   const target = new Date(next.dateObj);
   target.setHours(21, 15, 0, 0);
-  
   const diff = target - now;
-  if (diff <= 0) {
-    countdownText.textContent = '即将开奖';
-    return;
-  }
-  
+  if (diff <= 0) { countdownText.textContent = '即将开奖'; return; }
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  
   let cdStr = '距开奖还有：';
   if (days > 0) cdStr += `${days}天`;
   if (hours > 0 || days > 0) cdStr += `${hours}小时`;
   cdStr += `${minutes}分`;
-  
   countdownText.textContent = cdStr;
 }
-// =============================================================
 
 async function init() {
   dotData.className = 'dot';
@@ -717,8 +880,8 @@ async function init() {
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
+    btnBacktest.disabled = false;
 
-    // 渲染数据概览
     statsContent.innerHTML = `
       <span class="tag">样本 ${modelResult.totalPeriods} 期</span>
       <span class="tag">最新期号 ${modelResult.latestCode}</span>
@@ -730,7 +893,6 @@ async function init() {
       ${modelResult.coldRed.map(n => `<span class="tag">${String(n).padStart(2,'0')}</span>`).join('')}
     `;
 
-    // 渲染最新一期开奖信息
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
     
@@ -743,10 +905,29 @@ async function init() {
     
     latestPanel.classList.add('show');
 
-    // 启动下次开奖倒计时
+    // ================= 计算上一期模型推演的战况 =================
+    // 使用剔除最新一期的历史数据，预测最新一期
+    const trainData = historyData.slice(0, historyData.length - 1); 
+    const lastPredict = computeScores(trainData); 
+
+    const hitReds = lastPredict.red.filter(n => latestDraw.red.includes(n));
+    const hitBlue = lastPredict.blue === latestDraw.blue ? 1 : 0;
+
+    let reviewHtml = `模型当时推荐：<span style="color:#d0cce0;">${lastPredict.red.map(n=>String(n).padStart(2,'0')).join(' ')} + ${String(lastPredict.blue).padStart(2,'0')}</span><br>`;
+    if (hitReds.length === 0 && hitBlue === 0) {
+      reviewHtml += `结果：<span style="color:#ff4757;">🎯 完美避开，红蓝全错</span>`;
+    } else {
+      reviewHtml += `结果：命中 <span class="review-highlight">${hitReds.length}</span> 个红球，<span class="review-highlight">${hitBlue}</span> 个蓝球 `;
+      if (hitReds.length >= 3 || hitBlue) reviewHtml += `(战绩尚可 🎉)`;
+      else reviewHtml += `(差点意思 😅)`;
+    }
+    reviewText.innerHTML = reviewHtml;
+    predictReview.classList.add('show');
+    // ==========================================================
+
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
-    countdownInterval = setInterval(updateCountdown, 30000); // 每30秒刷新一次倒计时
+    countdownInterval = setInterval(updateCountdown, 30000);
 
   } catch (e) {
     dotData.className = 'dot err';
@@ -754,20 +935,15 @@ async function init() {
     dotAlgo.className = 'dot err';
     statusAlgo.textContent = '模型未就绪';
     toast('数据获取失败，请检查网络后刷新');
-    console.error(e);
   }
 }
 
-/* ================================================================
-   4. 事件绑定
-   ================================================================ */
 btnDraw.addEventListener('click', playDraw);
-
 btnPick.addEventListener('click', () => {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   showRecommend();
 });
-
+btnBacktest.addEventListener('click', runBacktest);
 btnCopyUnified.addEventListener('click', () => {
   if (currentDisplayType === 'draw' && currentDrawResult) {
     const rStr = currentDrawResult.red.map(n => String(n).padStart(2, '0')).join(' · ');
