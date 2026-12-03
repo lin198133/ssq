@@ -64,14 +64,9 @@
   .eval-special { margin-top: 4px; color: #fc5c7d; font-weight: 600; font-size: 12px; }
   .eval-winner { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(240,194,127,0.3); color: #f0c27f; font-size: 11px; }
 
-  .btn-group { 
-    display: flex; gap: 16px; margin-bottom: 26px; justify-content: center;
-    width: 100%; max-width: 620px;
-  }
+  .btn-group { display: flex; gap: 16px; margin-bottom: 26px; justify-content: center; width: 100%; max-width: 620px; }
   .btn-group button {
-    flex: 1; 
-    padding: 14px 10px;
-    font-size: 15px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+    flex: 1; padding: 14px 10px; font-size: 15px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; letter-spacing: 1px;
     transition: all .2s; font-family: inherit; white-space: nowrap;
   }
   button:disabled { opacity: .4; cursor: not-allowed; }
@@ -215,65 +210,66 @@
 
 <script>
 /* ================================================================
-   1. 数据层
+   1. 数据层 —— 已替换为你自建的 Cloudflare 代理
    ================================================================ */
 const DATA_SOURCES = [
   {
-    name: '主源',
-    url: (year) => `https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/${year}.json`,
-    parse: (json) => (json.data && Array.isArray(json.data)) ? json.data : []
-  },
-  {
-    name: '备源 1',
-    url: (year) => `https://raw.githubusercontent.com/samuai0410/lottery/main/data/${year}.json`,
-    parse: (json) => Array.isArray(json) ? json : (json.data || [])
-  },
-  {
-    name: '备源 2 (代理)',
-    url: (year) => `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/${year}.json`)}`,
-    parse: (json) => (json.data && Array.isArray(json.data)) ? json.data : []
+    name: '500.com (自建代理)',
+    // ⚠️【重要】你的专属 Worker 域名，已配置好 /ssq 路径
+    url: () => `https://ssqsj.813301.xyz/ssq`, 
+    parse: (htmlText) => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+        const rows = doc.querySelectorAll("tr");
+        const data = [];
+        rows.forEach(row => {
+            const tds = row.querySelectorAll("td");
+            if (tds.length > 8) {
+                const code = tds[0].textContent.trim();
+                const reds = [];
+                for (let i = 1; i <= 6; i++) {
+                    const val = parseInt(tds[i].textContent.trim());
+                    if (!isNaN(val)) reds.push(val);
+                }
+                const blue = parseInt(tds[7].textContent.trim());
+                const date = tds[tds.length - 1].textContent.trim(); 
+                if (reds.length === 6 && !isNaN(blue)) {
+                    data.push({ code, red: reds, blue, date });
+                }
+            }
+        });
+        return data;
+    }
   }
 ];
 
-async function fetchDataFromSources(year) {
+async function fetchDataFromSources() {
   for (const source of DATA_SOURCES) {
     try {
-      const url = source.url(year);
+      const url = source.url();
       const res = await fetch(`${url}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const data = source.parse(json);
-      if (Array.isArray(data) && data.length > 0 && data[0].red && data[0].blue) {
+      const html = await res.text(); // 500.com 返回的是 HTML 文本
+      const data = source.parse(html);
+      if (Array.isArray(data) && data.length > 0) {
         return { data, sourceName: source.name };
       }
-    } catch (e) { }
+    } catch (e) { console.warn(`数据源 ${source.name} 失败`, e); }
   }
-  throw new Error(`所有数据源均无法获取 ${year} 年的数据`);
+  throw new Error(`所有数据源均无法获取双色球数据`);
 }
 
 async function fetchRecent100() {
-  const currentYear = new Date().getFullYear();
-  const years = [currentYear, currentYear - 1];
-  let all = [];
-  let usedSources = new Set();
-  for (const y of years) {
-    try {
-      const result = await fetchDataFromSources(y);
-      const yearData = result.data;
-      usedSources.add(result.sourceName); 
-      const normalized = yearData.map(d => ({
-        code: d.code || d.id || String(d.issue || ''),
-        red: d.red || (typeof d.redBalls === 'string' ? d.redBalls.split(',').map(Number) : d.redBalls),
-        blue: d.blue || d.blueBall || Number(d.blueBall),
-        date: d.date || d.openTime || ''
-      }));
-      all = all.concat(normalized);
-    } catch (e) { }
-  }
+  const result = await fetchDataFromSources();
+  let all = result.data;
+  
+  // 500.com 获取的数据默认已经是新在前，但为保险起见，简单排一下
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
+  
+  // 截取近 100 期，并反转为时间正序（旧 -> 新）
   const recent = all.slice(0, 100).reverse();
   if (recent.length < 30) throw new Error(`数据不足30期`);
-  return { data: recent, sourceInfo: Array.from(usedSources).join(' + ') };
+  return { data: recent, sourceInfo: result.sourceName };
 }
 
 /* ================================================================
