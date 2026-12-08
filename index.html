@@ -212,7 +212,7 @@
 
 <script>
 /* ================================================================
-   1. 数据层 —— 自建代理
+   1. 数据层
    ================================================================ */
 const DATA_SOURCES = [
   {
@@ -270,21 +270,22 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层（带自适应权重引擎）
+   2. 算法层（带自适应权重引擎与数值回显）
    ================================================================ */
-// 默认权重配置
 let weights = {
-  short: 0.25, // 短期动能
-  mid: 0.20,   // 中期基准
-  all: 0.15,   // 全期底仓
-  omi: 0.20,   // 深水回补
-  trans: 0.20  // 联动共振
+  short: 0.25,
+  mid: 0.20,
+  all: 0.15,
+  omi: 0.20,
+  trans: 0.20
 };
 
-// 记录各个因子的表现，用于动态调参
+// 记录调参历史，用于 UI 显示
+let weightAdjustmentLog = {};
+
 function runAdaptiveEngine(history) {
-  const testWindow = 10; // 看过去10期
-  if (history.length < 20) return; // 数据太少不调参
+  const testWindow = 10;
+  if (history.length < 20) return;
   
   const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
   const startIdx = history.length - testWindow;
@@ -294,7 +295,6 @@ function runAdaptiveEngine(history) {
     const realDraw = history[startIdx + i];
     const n = trainData.length;
     
-    // 简化计算，为了调参只看各个因子的原始命中情况
     const redFreqShort = new Array(34).fill(0);
     const redFreqMid = new Array(34).fill(0);
     const redFreqAll = new Array(34).fill(0);
@@ -320,7 +320,6 @@ function runAdaptiveEngine(history) {
       transDenom++;
     }
 
-    // 对当前这期，每个因子选出的“最看好”的前6名，看看中了几个
     const checkFactor = (freqArr, isOmi = false, isTrans = false) => {
       let sorted;
       if (isOmi) {
@@ -341,7 +340,6 @@ function runAdaptiveEngine(history) {
     factorHits.trans += checkFactor(null, false, true);
   }
 
-  // 找出表现最好和最差的因子
   const factorNames = { short: '动能', mid: '基准', all: '全期', omi: '回补', trans: '联动' };
   let maxFactor = 'short', minFactor = 'short';
   let maxHit = -1, minHit = Infinity;
@@ -351,23 +349,32 @@ function runAdaptiveEngine(history) {
     if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
   }
 
-  // 调整权重：表现好的涨一点，表现差的降一点 (每次微调，保证总和不变)
+  // 记录调整前的数值
+  weightAdjustmentLog = {};
+  for (const key in weights) {
+    weightAdjustmentLog[key] = weights[key];
+  }
+
+  // 调整权重
   if (maxFactor !== minFactor) {
     weights[maxFactor] += 0.03;
     weights[minFactor] -= 0.03;
     
-    // 显示提示
     const hintEl = document.getElementById('weightHint');
     hintEl.style.display = 'block';
-    hintEl.innerHTML = `⚙️ 引擎微调：近期【${factorNames[maxFactor]}】因子表现优异（命中 ${maxHit} 次），权重上调至 ${(weights[maxFactor]*100).toFixed(0)}%`;
+    
+    const upOld = (weightAdjustmentLog[maxFactor] * 100).toFixed(0);
+    const upNew = (weights[maxFactor] * 100).toFixed(0);
+    const downOld = (weightAdjustmentLog[minFactor] * 100).toFixed(0);
+    const downNew = (weights[minFactor] * 100).toFixed(0);
+
+    hintEl.innerHTML = `⚙️ 引擎微调：近期【${factorNames[maxFactor]}】表现最优（命中 ${maxHit} 次），权重由 <span style="color:#2ed573">${upOld}%</span> 上调至 <span style="color:#2ed573">${upNew}%</span>；<br>【${factorNames[minFactor]}】表现最差，权重由 ${downOld}% 下调至 ${downNew}%。`;
   }
   
-  // 更新顶部状态
   const algoEl = document.getElementById('statusAlgo');
   algoEl.textContent = `引擎就绪 · 动态调参中 (${factorNames[maxFactor]}因子↑)`;
 }
 
-// 核心评分算法
 function computeScores(history, isAdaptive = false) {
   const n = history.length;
   const shortW = 20, midW = 50;
@@ -412,7 +419,6 @@ function computeScores(history, isAdaptive = false) {
   const redScores = [];
   const redReasons = {};
 
-  // 使用当前的动态权重
   const w = isAdaptive ? weights : { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 
   for (let r = 1; r <= 33; r++) {
@@ -438,7 +444,6 @@ function computeScores(history, isAdaptive = false) {
   const bAllN = norm(blueFreqAll, 17);
   const bShortN = norm(blueFreqShort, 17);
   const bOmiN = norm(blueOmission, 17);
-
   const blueScores = [];
   const blueReasons = {};
 
@@ -805,7 +810,6 @@ async function init() {
     modelResult = computeScores(historyData, true);
 
     dotAlgo.className = 'dot ok';
-    // 状态文本在 runAdaptiveEngine 里已更新
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
