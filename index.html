@@ -119,6 +119,7 @@
   .predict-review { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.08); font-size: 12px; color: #9a94b0; text-align: left; line-height: 1.6; display: none; }
   .predict-review.show { display: block; }
   .review-highlight { color: #2ed573; font-weight: bold; }
+  .weight-hint { font-size: 11px; color: #f0c27f; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(240,194,127,0.2); }
 
   .next-draw-tip { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9a94b0; flex-wrap: wrap; gap: 6px; }
   .next-draw-tip b { color: #f0c27f; font-weight: 600; }
@@ -198,6 +199,7 @@
   <div class="predict-review" id="predictReview">
     <div style="margin-bottom:4px; color:#e8e4f0;">📊 上期模型推演复盘：</div>
     <div id="reviewText"></div>
+    <div class="weight-hint" id="weightHint" style="display:none;"></div>
   </div>
 
   <div class="next-draw-tip" id="nextDrawTip">
@@ -210,12 +212,11 @@
 
 <script>
 /* ================================================================
-   1. 数据层 —— 已替换为你自建的 Cloudflare 代理
+   1. 数据层 —— 自建代理
    ================================================================ */
 const DATA_SOURCES = [
   {
     name: '500.com (自建代理)',
-    // ⚠️【重要】你的专属 Worker 域名，已配置好 /ssq 路径
     url: () => `https://ssqsj.813301.xyz/ssq`, 
     parse: (htmlText) => {
         const parser = new DOMParser();
@@ -249,7 +250,7 @@ async function fetchDataFromSources() {
       const url = source.url();
       const res = await fetch(`${url}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const html = await res.text(); // 500.com 返回的是 HTML 文本
+      const html = await res.text();
       const data = source.parse(html);
       if (Array.isArray(data) && data.length > 0) {
         return { data, sourceName: source.name };
@@ -262,20 +263,112 @@ async function fetchDataFromSources() {
 async function fetchRecent100() {
   const result = await fetchDataFromSources();
   let all = result.data;
-  
-  // 500.com 获取的数据默认已经是新在前，但为保险起见，简单排一下
   all.sort((a, b) => String(b.code).localeCompare(String(a.code)));
-  
-  // 截取近 100 期，并反转为时间正序（旧 -> 新）
   const recent = all.slice(0, 100).reverse();
   if (recent.length < 30) throw new Error(`数据不足30期`);
   return { data: recent, sourceInfo: result.sourceName };
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层（带自适应权重引擎）
    ================================================================ */
-function computeScores(history) {
+// 默认权重配置
+let weights = {
+  short: 0.25, // 短期动能
+  mid: 0.20,   // 中期基准
+  all: 0.15,   // 全期底仓
+  omi: 0.20,   // 深水回补
+  trans: 0.20  // 联动共振
+};
+
+// 记录各个因子的表现，用于动态调参
+function runAdaptiveEngine(history) {
+  const testWindow = 10; // 看过去10期
+  if (history.length < 20) return; // 数据太少不调参
+  
+  const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
+  const startIdx = history.length - testWindow;
+  
+  for (let i = 0; i < testWindow; i++) {
+    const trainData = history.slice(0, startIdx + i);
+    const realDraw = history[startIdx + i];
+    const n = trainData.length;
+    
+    // 简化计算，为了调参只看各个因子的原始命中情况
+    const redFreqShort = new Array(34).fill(0);
+    const redFreqMid = new Array(34).fill(0);
+    const redFreqAll = new Array(34).fill(0);
+    const redOmission = new Array(34).fill(n);
+    const redTransitionIn = new Array(34).fill(0);
+    
+    trainData.forEach((d, idx) => {
+      d.red.forEach(r => { 
+        redFreqAll[r]++; 
+        if (idx >= n - 20) redFreqShort[r]++; 
+        if (idx >= n - 50) redFreqMid[r]++; 
+      });
+    });
+    
+    for (let j = n - 1; j >= 0; j--) {
+      trainData[j].red.forEach(r => { if (redOmission[r] === n) redOmission[r] = n - 1 - j; });
+    }
+    
+    let transDenom = 0;
+    for (let j = 0; j < n - 1; j++) {
+      const prev = new Set(trainData[j].red);
+      trainData[j + 1].red.forEach(r => { if (prev.size > 0) redTransitionIn[r]++; });
+      transDenom++;
+    }
+
+    // 对当前这期，每个因子选出的“最看好”的前6名，看看中了几个
+    const checkFactor = (freqArr, isOmi = false, isTrans = false) => {
+      let sorted;
+      if (isOmi) {
+        sorted = Array.from({length: 33}, (_, k) => k+1).sort((a,b) => redOmission[b] - redOmission[a]);
+      } else if (isTrans) {
+        sorted = Array.from({length: 33}, (_, k) => k+1).sort((a,b) => (redTransitionIn[b]/transDenom) - (redTransitionIn[a]/transDenom));
+      } else {
+        sorted = Array.from({length: 33}, (_, k) => k+1).sort((a,b) => freqArr[b] - freqArr[a]);
+      }
+      const top6 = sorted.slice(0, 6);
+      return top6.filter(num => realDraw.red.includes(num)).length;
+    };
+
+    factorHits.short += checkFactor(redFreqShort);
+    factorHits.mid += checkFactor(redFreqMid);
+    factorHits.all += checkFactor(redFreqAll);
+    factorHits.omi += checkFactor(null, true, false);
+    factorHits.trans += checkFactor(null, false, true);
+  }
+
+  // 找出表现最好和最差的因子
+  const factorNames = { short: '动能', mid: '基准', all: '全期', omi: '回补', trans: '联动' };
+  let maxFactor = 'short', minFactor = 'short';
+  let maxHit = -1, minHit = Infinity;
+  
+  for (const key in factorHits) {
+    if (factorHits[key] > maxHit) { maxHit = factorHits[key]; maxFactor = key; }
+    if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
+  }
+
+  // 调整权重：表现好的涨一点，表现差的降一点 (每次微调，保证总和不变)
+  if (maxFactor !== minFactor) {
+    weights[maxFactor] += 0.03;
+    weights[minFactor] -= 0.03;
+    
+    // 显示提示
+    const hintEl = document.getElementById('weightHint');
+    hintEl.style.display = 'block';
+    hintEl.innerHTML = `⚙️ 引擎微调：近期【${factorNames[maxFactor]}】因子表现优异（命中 ${maxHit} 次），权重上调至 ${(weights[maxFactor]*100).toFixed(0)}%`;
+  }
+  
+  // 更新顶部状态
+  const algoEl = document.getElementById('statusAlgo');
+  algoEl.textContent = `引擎就绪 · 动态调参中 (${factorNames[maxFactor]}因子↑)`;
+}
+
+// 核心评分算法
+function computeScores(history, isAdaptive = false) {
   const n = history.length;
   const shortW = 20, midW = 50;
   const redFreqAll = new Array(34).fill(0);
@@ -319,9 +412,13 @@ function computeScores(history) {
   const redScores = [];
   const redReasons = {};
 
+  // 使用当前的动态权重
+  const w = isAdaptive ? weights : { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
+
   for (let r = 1; r <= 33; r++) {
-    const s = 0.25 * rShortN[r] + 0.20 * rMidN[r] + 0.15 * rAllN[r] + 0.20 * rOmiN[r] + 0.20 * rTransN[r];
+    const s = w.short * rShortN[r] + w.mid * rMidN[r] + w.all * rAllN[r] + w.omi * rOmiN[r] + w.trans * rTransN[r];
     redScores.push({ num: r, score: s });
+
     const fShort = redFreqShort[r];
     const omi = redOmission[r];
     const fAll = redFreqAll[r];
@@ -329,6 +426,7 @@ function computeScores(history) {
 
     let reason = "";
     const maxVal = Math.max(rShortN[r], rMidN[r], rAllN[r], rOmiN[r], rTransN[r]);
+    
     if (maxVal === rShortN[r] && rShortN[r] > 0.25) reason = `<b>【动能突破】</b> 近20期高频现身 ${fShort} 次，上行通道确立`;
     else if (maxVal === rOmiN[r] && rOmiN[r] > 0.25) reason = `<b>【深水回补】</b> 当前遗漏高达 ${omi} 期，逼近概率均值回归点`;
     else if (maxVal === rTransN[r] && rTransN[r] > 0.25) reason = `<b>【联动共振】</b> 历史伴随概率达 ${transPct}%，联动效应显著`;
@@ -340,6 +438,7 @@ function computeScores(history) {
   const bAllN = norm(blueFreqAll, 17);
   const bShortN = norm(blueFreqShort, 17);
   const bOmiN = norm(blueOmission, 17);
+
   const blueScores = [];
   const blueReasons = {};
 
@@ -420,7 +519,7 @@ function renderMiniBacktest() {
   for (let i = totalToTest - 1; i >= 0; i--) {
     const trainData = historyData.slice(0, startIdx + i);
     const realDraw = historyData[startIdx + i];
-    const predict = computeScores(trainData);
+    const predict = computeScores(trainData, true); // 使用动态权重
     const hitReds = predict.red.filter(r => realDraw.red.includes(r));
     const hitBlue = predict.blue === realDraw.blue ? 1 : 0;
     const realRedStr = realDraw.red.map(n => {
@@ -558,7 +657,7 @@ function playDraw() {
     redBalls.forEach(b => b.classList.remove('rolling'));
     blueBall.classList.remove('rolling');
 
-    // ============ 核心：后台生成 10 组，进行优选 ============
+    // 后台生成 10 组，进行优选
     const candidates = [];
     for (let i = 0; i < 10; i++) {
         const r = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6).sort((a, b) => a - b);
@@ -567,7 +666,6 @@ function playDraw() {
         candidates.push({ red: r, blue: b, score: evalRes.score, sum: evalRes.sum, ac: evalRes.ac });
     }
     
-    // 排序：先看分数，再看和值偏差，最后看AC值
     candidates.sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         const devA = Math.abs(a.sum - 102);
@@ -579,7 +677,6 @@ function playDraw() {
     const best = candidates[0];
     const finalRed = best.red;
     const finalBlue = best.blue;
-    // ========================================================
 
     finalRed.forEach((num, i) => {
       setTimeout(() => {
@@ -699,11 +796,16 @@ async function init() {
     dotData.className = 'dot ok';
     statusData.textContent = `已载入 ${historyData.length} 期（最新 ${historyData[historyData.length - 1].code}） | 源: ${fetchResult.sourceInfo}`;
 
-    statusAlgo.textContent = '正在计算加权评分…';
-    modelResult = computeScores(historyData);
+    statusAlgo.textContent = '正在初始化自适应引擎…';
+    
+    // 1. 运行自适应引擎，微调权重
+    runAdaptiveEngine(historyData);
+
+    // 2. 用微调后的权重计算推荐结果
+    modelResult = computeScores(historyData, true);
 
     dotAlgo.className = 'dot ok';
-    statusAlgo.textContent = `模型就绪 · ${modelResult.totalPeriods} 期评分`;
+    // 状态文本在 runAdaptiveEngine 里已更新
 
     btnDraw.disabled = false;
     btnPick.disabled = false;
@@ -720,8 +822,9 @@ async function init() {
     
     latestPanel.classList.add('show');
 
+    // 3. 上期复盘
     const trainData = historyData.slice(0, historyData.length - 1); 
-    const lastPredict = computeScores(trainData); 
+    const lastPredict = computeScores(trainData, true); 
 
     const hitReds = lastPredict.red.filter(n => latestDraw.red.includes(n));
     const hitBlue = lastPredict.blue === latestDraw.blue ? 1 : 0;
