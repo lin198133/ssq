@@ -6,50 +6,32 @@
 <title>双色球 · 智能选号</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
-  html, body {
-    height: 100%;
-    overflow: hidden;
-  }
-
+  html, body { height: 100%; overflow: hidden; }
   body {
     font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
     background: linear-gradient(160deg, #0f0c1a 0%, #1a1428 45%, #0d1a1f 100%);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    padding: 10px;
-    color: #e8e4f0;
+    padding: 10px; color: #e8e4f0;
   }
 
   .app-container {
-    width: 100%;
-    max-width: 620px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
+    width: 100%; max-width: 620px; height: 100%;
+    display: flex; flex-direction: column;
     justify-content: space-between;
     gap: clamp(6px, 1.5vh, 12px);
   }
 
-  .header-area {
-    text-align: center;
-    flex-shrink: 0;
-  }
+  .header-area { text-align: center; flex-shrink: 0; }
   h1 { 
-    font-size: clamp(18px, 4vw, 24px); 
-    font-weight: 600; letter-spacing: 2px;
+    font-size: clamp(18px, 4vw, 24px); font-weight: 600; letter-spacing: 2px;
     background: linear-gradient(90deg, #f0c27f, #fc5c7d, #6a82fb);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
-  }
-  .subtitle { 
-    font-size: clamp(11px, 2.5vw, 14px); 
-    color: #7a7490; margin-top: 4px; 
   }
 
   .status-bar {
     display: flex; gap: clamp(8px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
-    font-size: clamp(10px, 2.5vw, 12px); color: #8a84a0;
-    flex-shrink: 0;
+    font-size: clamp(10px, 2.5vw, 12px); color: #8a84a0; flex-shrink: 0;
   }
   .status-bar span { display: flex; align-items: center; gap: 4px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: #5a5470; }
@@ -60,106 +42,88 @@
     flex: 1;
     background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-    padding: clamp(10px, 2vh, 20px) 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    padding: clamp(16px, 3vh, 28px) 10px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
     overflow: hidden;
   }
   .label { 
-    font-size: clamp(10px, 2.5vw, 12px); color: #6a6480; letter-spacing: 2px; 
-    margin-bottom: clamp(6px, 1.5vh, 12px); 
+    font-size: clamp(11px, 2.8vw, 14px); color: #6a6480; letter-spacing: 2px; 
+    margin-bottom: clamp(8px, 2vh, 16px); 
   }
-  .ball-row { 
-    display: flex; justify-content: center; 
-    gap: clamp(4px, 1.5vw, 10px); 
-    flex-wrap: nowrap;
-  }
+  .ball-row { display: flex; justify-content: center; gap: clamp(4px, 1.5vw, 10px); flex-wrap: nowrap; }
   .ball {
-    width: clamp(36px, 10vw, 54px); 
-    height: clamp(36px, 10vw, 54px); 
-    border-radius: 50%; display: flex;
-    align-items: center; justify-content: center;
-    font-size: clamp(16px, 4.5vw, 22px); 
-    font-weight: 700; font-variant-numeric: tabular-nums;
+    width: clamp(38px, 10vw, 56px); height: clamp(38px, 10vw, 56px); 
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 4.8vw, 24px); font-weight: 700; font-variant-numeric: tabular-nums;
   }
   .ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); box-shadow: 0 4px 18px #c0392b55, inset 0 -3px 6px #00000033; color: #fff; }
   .ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); box-shadow: 0 4px 18px #0984e355, inset 0 -3px 6px #00000033; color: #fff; }
   .ball.reveal { animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
   @keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 
-  .divider { display: flex; align-items: center; gap: 8px; margin: clamp(6px, 1.5vh, 12px) 0; width: 80%; }
+  .divider { display: flex; align-items: center; gap: 8px; margin: clamp(8px, 2vh, 16px) 0; width: 80%; }
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
-  .divider span { font-size: 10px; color: #5a5470; letter-spacing: 2px; }
+  .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  .eval-bar {
-    margin-top: clamp(6px, 1.5vh, 12px); 
-    padding: clamp(8px, 1.5vh, 12px); 
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: clamp(10px, 2.5vw, 12px); 
-    line-height: 1.5; text-align: left; display: none;
-    width: 90%;
-  }
-  .eval-bar.show { display: block; }
-  .eval-desc, .eval-math, .eval-special, .eval-winner { margin-bottom: 4px; }
-  .eval-winner { margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(240,194,127,0.3); color: #f0c27f; }
-
-  /* 推荐结果（极简） */
-  .recommend-box {
-    width: 100%; background: rgba(46,213,115,0.05);
-    border: 1px solid rgba(46,213,115,0.18); border-radius: 16px;
-    padding: clamp(10px, 2vh, 16px); display: none; text-align: center;
+  /* 引擎微调原因（动态详细版） */
+  .engine-reason {
+    width: 100%;
+    background: rgba(46,213,115,0.05);
+    border: 1px solid rgba(46,213,115,0.18); 
+    border-radius: 16px;
+    padding: clamp(12px, 2.5vh, 18px);
+    font-size: clamp(12px, 3vw, 14px); 
+    color: #c0bcd0; 
+    line-height: 1.8;
     flex-shrink: 0;
   }
-  .recommend-box.show { display: block; }
-  .recommend-box h3 { font-size: clamp(12px, 3vw, 14px); color: #2ed573; margin-bottom: 6px; letter-spacing: 1px; }
-  .recommend-nums { font-size: clamp(14px, 3.5vw, 18px); line-height: 1.6; color: #d0cce0; }
-  .recommend-nums strong { color: #f0c27f; }
+  .engine-title { color: #2ed573; font-weight: 600; margin-bottom: 6px; font-size: clamp(13px, 3.2vw, 15px); }
+  .engine-reason span.up { color: #2ed573; font-weight: bold; }
+  .engine-reason span.down { color: #ff4757; font-weight: bold; }
 
+  /* 最新开奖面板 */
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
-    padding: clamp(8px, 1.5vh, 12px) 12px;
-    flex-shrink: 0;
+    padding: clamp(12px, 2vh, 18px) 14px; flex-shrink: 0;
   }
-  .latest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 4px; }
-  .latest-title { font-size: clamp(11px, 2.5vw, 13px); color: #e8e4f0; font-weight: 600; }
-  .latest-info { font-size: clamp(9px, 2vw, 11px); color: #6a6480; }
-  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;}
+  .latest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; }
+  .latest-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
+  .latest-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
+  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;}
   .mini-ball { 
-    width: clamp(24px, 6vw, 32px); height: clamp(24px, 6vw, 32px); 
+    width: clamp(30px, 7vw, 38px); height: clamp(30px, 7vw, 38px); 
     border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-    font-size: clamp(11px, 3vw, 14px); font-weight: 700; 
+    font-size: clamp(14px, 3.5vw, 16px); font-weight: 700; 
   }
   .mini-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .mini-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
 
-  .predict-review { font-size: clamp(10px, 2.5vw, 12px); color: #9a94b0; text-align: left; line-height: 1.5; }
+  .predict-review { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.6; }
   .review-highlight { color: #2ed573; font-weight: bold; }
 
   .next-draw-tip { 
-    margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1); 
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); 
     display: flex; justify-content: space-between; align-items: center; 
-    font-size: clamp(10px, 2.5vw, 12px); color: #9a94b0; flex-wrap: wrap; gap: 4px; 
+    font-size: clamp(13px, 3vw, 15px); color: #b0aabf; flex-wrap: wrap; gap: 6px; 
   }
   .next-draw-tip b { color: #f0c27f; }
 
   .toast { 
     position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%) translateY(20px); 
     background: #2a2438; border: 1px solid rgba(255,255,255,0.1); color: #ccc; 
-    padding: 8px 20px; border-radius: 8px; font-size: clamp(11px, 3vw, 14px); 
+    padding: 10px 24px; border-radius: 8px; font-size: clamp(12px, 3vw, 15px); 
     opacity: 0; transition: all .35s; pointer-events: none; z-index: 999; 
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-height: 600px) {
     h1 { font-size: 16px; }
-    .subtitle { display: none; }
     .ball { width: 32px; height: 32px; font-size: 14px; }
     .label, .status-bar { display: none; }
-    .eval-bar { font-size: 10px; padding: 6px; }
+    .latest-panel { padding: 8px; }
+    .engine-reason { padding: 8px; font-size: 11px; line-height: 1.5; }
   }
 </style>
 </head>
@@ -169,7 +133,6 @@
   
   <div class="header-area">
     <h1>双色球 · 选号助手</h1>
-    <p class="subtitle">打开即推荐，自动复制到剪贴板</p>
   </div>
 
   <div class="status-bar">
@@ -187,18 +150,12 @@
     <div class="ball-row" id="blueRow">
       <div class="ball blue">?</div>
     </div>
-    
-    <div class="eval-bar" id="evalBar">
-      <div class="eval-desc" id="evalDesc"></div>
-      <div class="eval-math" id="evalMath"></div>
-      <div class="eval-special" id="evalSpecial"></div>
-    </div>
   </div>
 
-  <!-- 自动展示的推荐结果 -->
-  <div class="recommend-box" id="recommendBox">
-    <h3>▎为您推荐的号码</h3>
-    <div class="recommend-nums" id="recommendNums"></div>
+  <!-- 动态引擎微调原因 -->
+  <div class="engine-reason" id="engineReason">
+    <div class="engine-title">💡 本期调参说明</div>
+    正在分析近期数据，动态调整选号侧重点…
   </div>
 
   <div class="latest-panel" id="latestPanel">
@@ -282,7 +239,7 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层（动态引擎说明生成）
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 
@@ -343,7 +300,7 @@ function runAdaptiveEngine(history) {
     factorHits.trans += checkFactor(null, false, true);
   }
 
-  const factorNames = { short: '动能', mid: '基准', all: '全期', omi: '回补', trans: '联动' };
+  const factorNames = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
   let maxFactor = 'short', minFactor = 'short';
   let maxHit = -1, minHit = Infinity;
   
@@ -352,15 +309,34 @@ function runAdaptiveEngine(history) {
     if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
   }
 
+  const reasonEl = document.getElementById('engineReason');
+  const algoEl = document.getElementById('statusAlgo');
+
   if (maxFactor !== minFactor) {
+    const oldUp = (weights[maxFactor] * 100).toFixed(0);
+    const oldDown = (weights[minFactor] * 100).toFixed(0);
+    
     weights[maxFactor] += 0.03;
     weights[minFactor] -= 0.03;
     
-    const algoEl = document.getElementById('statusAlgo');
-    algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${(weights[maxFactor]*100).toFixed(0)}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${(weights[minFactor]*100).toFixed(0)}%</span>)`;
+    const newUp = (weights[maxFactor] * 100).toFixed(0);
+    const newDown = (weights[minFactor] * 100).toFixed(0);
+
+    algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${newUp}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${newDown}%</span>)`;
+
+    // 动态生成一段本期调参说明
+    reasonEl.innerHTML = `
+      <div class="engine-title">💡 本期调参说明</div>
+      系统回顾了最近 10 期的开奖结果，发现：<br>
+      ✅ <span class="up">「${factorNames[maxFactor]}」</span> 这条思路最管用，一共抓准了 <b>${maxHit}</b> 次。因此它的参考比重从 <b>${oldUp}%</b> 上调到了 <b>${newUp}%</b>。<br>
+      ❌ <span class="down">「${factorNames[minFactor]}」</span> 这条思路最近不太灵，所以它的比重从 <b>${oldDown}%</b> 下调到了 <b>${newDown}%</b>。
+    `;
   } else {
-    const algoEl = document.getElementById('statusAlgo');
     algoEl.textContent = `引擎就绪 · 动态调参中`;
+    reasonEl.innerHTML = `
+      <div class="engine-title">💡 本期调参说明</div>
+      系统回顾了最近 10 期的开奖结果，发现各种选号思路的表现都差不多，所以本期没有做特殊调整，继续保持均衡参考。
+    `;
   }
 }
 
@@ -432,63 +408,10 @@ function computeScores(history, isAdaptive = false) {
 }
 
 /* ================================================================
-   3. 盘面鉴定打分系统
-   ================================================================ */
-function analyzeNumbers(red, blue) {
-  let score = 0;
-  const sum = red.reduce((a, b) => a + b, 0);
-  const oddCount = red.filter(n => n % 2 !== 0).length;
-
-  let sumText = "";
-  if (sum >= 90 && sum <= 120) { score += 40; sumText = "和值处于黄金区间"; }
-  else if ((sum >= 80 && sum < 90) || (sum > 120 && sum <= 130)) { score += 30; sumText = "和值略微偏边"; }
-  else { score += 10; sumText = "和值极端，少见"; }
-
-  let oddText = "";
-  if (oddCount === 3) { score += 30; oddText = "3单3双，完美平衡"; }
-  else if (oddCount === 2 || oddCount === 4) { score += 20; oddText = "单双比例合理"; }
-  else { score += 5; oddText = "单双失衡，偏科"; }
-
-  const diffs = new Set();
-  for(let i=0; i<red.length; i++) {
-    for(let j=i+1; j<red.length; j++) { diffs.add(red[j] - red[i]); }
-  }
-  const ac = diffs.size - (red.length - 1);
-  let scatterText = "";
-  if (ac >= 6) { score += 30; scatterText = "号码分布很散"; }
-  else if (ac >= 4) { score += 20; scatterText = "号码间距适中"; }
-  else { score += 10; scatterText = "号码扎堆抱团"; }
-
-  const specials = [];
-  let hasConsecutive = false;
-  for (let i = 0; i < red.length - 1; i++) {
-    if (red[i+1] - red[i] === 1) { hasConsecutive = true; break; }
-  }
-  if (hasConsecutive) specials.push("有连号");
-  const tails = red.map(n => n % 10);
-  const tailCounts = {};
-  let hasSameTail = false;
-  tails.forEach(t => { tailCounts[t] = (tailCounts[t] || 0) + 1; if (tailCounts[t] >= 2) hasSameTail = true; });
-  if (hasSameTail) specials.push("尾数一样");
-  if (blue === 1 || blue === 16) specials.push("蓝球出顶/底");
-
-  return {
-    score,
-    sum,
-    ac,
-    desc: `【和值】${sum}，${sumText}。 【奇偶】${oddCount}:${6-oddCount}，${oddText}。`,
-    math: `✨ 间距：${scatterText}（AC值 ${ac}） ｜ 🎈 偏向：${sum > 102 ? '偏大号' : '偏小号'}`,
-    specialText: specials.length > 0 ? `🔥 特殊形态：<b>${specials.join(" 而且 ")}</b>！` : ""
-  };
-}
-
-/* ================================================================
-   4. UI 层
+   3. UI 层
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
-const recommendBox = document.getElementById('recommendBox');
-const recommendNums = document.getElementById('recommendNums');
 const latestPanel = document.getElementById('latestPanel');
 const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
@@ -499,10 +422,6 @@ const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
-const evalBar = document.getElementById('evalBar');
-const evalDesc = document.getElementById('evalDesc');
-const evalMath = document.getElementById('evalMath');
-const evalSpecial = document.getElementById('evalSpecial');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
@@ -539,28 +458,10 @@ function setBall(el, num, cls) {
   el.className = `ball ${cls}`;
 }
 
-function renderEval(red, blue) {
-  const evalResult = analyzeNumbers(red, blue);
-  evalDesc.innerHTML = evalResult.desc;
-  evalMath.innerHTML = evalResult.math;
-  
-  if (evalResult.specialText) {
-    evalSpecial.innerHTML = evalResult.specialText;
-    evalSpecial.style.display = 'block';
-  } else {
-    evalSpecial.style.display = 'none';
-  }
-  evalBar.classList.add('show');
-}
-
 function showRecommend() {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   const { red, blue } = modelResult;
   
-  recommendNums.innerHTML =
-    `红球：<strong>${red.map(n => String(n).padStart(2, '0')).join(' · ')}</strong><br>` +
-    `蓝球：<strong>${String(blue).padStart(2, '0')}</strong>`;
-
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => {
     setBall(redBalls[i], num, 'red');
@@ -568,9 +469,6 @@ function showRecommend() {
     setTimeout(() => redBalls[i].classList.remove('reveal'), 400);
   });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
-
-  recommendBox.classList.add('show');
-  renderEval(red, blue);
 
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
@@ -638,7 +536,6 @@ async function init() {
 
     dotAlgo.className = 'dot ok';
 
-    // 打开网页直接展示推荐结果
     showRecommend();
 
     const latestDraw = historyData[historyData.length - 1];
