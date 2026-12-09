@@ -66,7 +66,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 引擎微调原因（动态详细版） */
   .engine-reason {
     width: 100%;
     background: rgba(46,213,115,0.05);
@@ -78,11 +77,23 @@
     line-height: 1.8;
     flex-shrink: 0;
   }
-  .engine-title { color: #2ed573; font-weight: 600; margin-bottom: 6px; font-size: clamp(13px, 3.2vw, 15px); }
+  .engine-title { 
+    color: #2ed573; font-weight: 600; margin-bottom: 6px; font-size: clamp(13px, 3.2vw, 15px); 
+    display: flex; align-items: center; gap: 8px;
+  }
   .engine-reason span.up { color: #2ed573; font-weight: bold; }
   .engine-reason span.down { color: #ff4757; font-weight: bold; }
 
-  /* 最新开奖面板 */
+  /* 问号小按钮 */
+  .help-btn {
+    background: rgba(46,213,115,0.2); color: #2ed573;
+    border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
+    width: 20px; height: 20px; display: inline-flex; justify-content: center; align-items: center;
+    font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
+
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
@@ -118,12 +129,72 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* =========================================
+     新增：详细调参说明弹窗
+     ========================================= */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    padding: 20px;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+  
+  .modal-content {
+    width: 100%; max-width: 520px; max-height: 85vh;
+    background: linear-gradient(160deg, #1a1428 0%, #0f0c1a 100%);
+    border: 1px solid rgba(46, 213, 115, 0.3);
+    border-radius: 20px; padding: clamp(20px, 3vh, 28px);
+    position: relative; 
+    transform: scale(0.95); 
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    text-align: left;
+    overflow-y: auto;
+  }
+  .modal-overlay.show .modal-content { transform: scale(1); }
+
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; 
+    border-bottom: 1px dashed rgba(46,213,115,0.3);
+  }
+  .modal-title-lg {
+    font-size: clamp(15px, 3.8vw, 18px);
+    color: #2ed573;
+    font-weight: 600;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.1); border: none; color: #ccc;
+    width: 28px; height: 28px; border-radius: 50%;
+    font-size: 16px; cursor: pointer; display: flex; justify-content: center; align-items: center;
+  }
+
+  .modal-text {
+    font-size: clamp(12px, 3vw, 14px);
+    color: #c0bcd0;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+  .modal-text strong { color: #f0c27f; }
+  .modal-text span.up { color: #2ed573; font-weight: bold; }
+  .modal-text span.down { color: #ff4757; font-weight: bold; }
+
+  .modal-btn {
+    width: 100%; padding: 12px; margin-top: 16px;
+    background: linear-gradient(135deg, #fc5c7d, #6a82fb);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+
   @media (max-height: 600px) {
     h1 { font-size: 16px; }
     .ball { width: 32px; height: 32px; font-size: 14px; }
     .label, .status-bar { display: none; }
     .latest-panel { padding: 8px; }
     .engine-reason { padding: 8px; font-size: 11px; line-height: 1.5; }
+    .modal-content { padding: 16px; }
   }
 </style>
 </head>
@@ -152,10 +223,13 @@
     </div>
   </div>
 
-  <!-- 动态引擎微调原因 -->
+  <!-- 引擎调参说明 -->
   <div class="engine-reason" id="engineReason">
-    <div class="engine-title">💡 本期调参说明</div>
-    正在分析近期数据，动态调整选号侧重点…
+    <div class="engine-title">
+      💡 本期调参说明
+      <button class="help-btn" id="helpBtn">?</button>
+    </div>
+    <div id="engineReasonShort">正在分析近期数据，动态调整选号侧重点…</div>
   </div>
 
   <div class="latest-panel" id="latestPanel">
@@ -178,6 +252,20 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- =========================================
+     详细调参说明弹窗
+     ========================================= -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title-lg">💡 详细调参说明</div>
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+    <div id="detailContent"></div>
+    <button class="modal-btn" id="modalUnderstandBtn">我明白了</button>
+  </div>
+</div>
 
 <script>
 /* ================================================================
@@ -239,9 +327,10 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层（动态引擎说明生成）
+   2. 算法层
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
+let detailReasonData = null; // 用来存最新的动态调参数据，供弹窗使用
 
 function runAdaptiveEngine(history) {
   const testWindow = 10;
@@ -309,7 +398,7 @@ function runAdaptiveEngine(history) {
     if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
   }
 
-  const reasonEl = document.getElementById('engineReason');
+  const reasonEl = document.getElementById('engineReasonShort');
   const algoEl = document.getElementById('statusAlgo');
 
   if (maxFactor !== minFactor) {
@@ -324,19 +413,34 @@ function runAdaptiveEngine(history) {
 
     algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${newUp}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${newDown}%</span>)`;
 
-    // 动态生成一段本期调参说明
     reasonEl.innerHTML = `
-      <div class="engine-title">💡 本期调参说明</div>
-      系统回顾了最近 10 期的开奖结果，发现：<br>
-      ✅ <span class="up">「${factorNames[maxFactor]}」</span> 这条思路最管用，一共抓准了 <b>${maxHit}</b> 次。因此它的参考比重从 <b>${oldUp}%</b> 上调到了 <b>${newUp}%</b>。<br>
-      ❌ <span class="down">「${factorNames[minFactor]}」</span> 这条思路最近不太灵，所以它的比重从 <b>${oldDown}%</b> 下调到了 <b>${newDown}%</b>。
+      系统回顾最近 10 期发现：<span class="up">「${factorNames[maxFactor]}」</span> 最管用（抓准 ${maxHit} 次），权重从 ${oldUp}% 调高至 <b>${newUp}%</b>；<br>
+      <span class="down">「${factorNames[minFactor]}」</span> 最近不太灵，权重从 ${oldDown}% 调低至 <b>${newDown}%</b>。
     `;
+
+    // 存储详细数据供弹窗使用
+    detailReasonData = {
+      maxFactorName: factorNames[maxFactor],
+      maxHit: maxHit,
+      oldUp: oldUp,
+      newUp: newUp,
+      minFactorName: factorNames[minFactor],
+      minHit: minHit,
+      oldDown: oldDown,
+      newDown: newDown,
+      allHits: factorHits,
+      testWindow: testWindow
+    };
+
   } else {
     algoEl.textContent = `引擎就绪 · 动态调参中`;
-    reasonEl.innerHTML = `
-      <div class="engine-title">💡 本期调参说明</div>
-      系统回顾了最近 10 期的开奖结果，发现各种选号思路的表现都差不多，所以本期没有做特殊调整，继续保持均衡参考。
-    `;
+    reasonEl.innerHTML = `最近 10 期各种选号思路表现差不多，本期保持均衡参考。`;
+    
+    detailReasonData = {
+      isBalanced: true,
+      allHits: factorHits,
+      testWindow: testWindow
+    };
   }
 }
 
@@ -425,6 +529,13 @@ const toastEl = document.getElementById('toast');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
+// 弹窗相关元素
+const helpBtn = document.getElementById('helpBtn');
+const detailModal = document.getElementById('detailModal');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const modalUnderstandBtn = document.getElementById('modalUnderstandBtn');
+const detailContent = document.getElementById('detailContent');
+
 let historyData = null;
 let modelResult = null;
 let countdownInterval = null;
@@ -474,6 +585,68 @@ function showRecommend() {
   const bStr = String(blue).padStart(2, '0');
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
 }
+
+// 动态生成详细弹窗内容
+function openDetailModal() {
+  if (!detailReasonData) return;
+
+  let html = '';
+
+  if (detailReasonData.isBalanced) {
+    html += `<div class="modal-text">
+      系统在后台回顾了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖数据，发现这 5 种选号思路最近的命中表现都差不多，谁也没有明显比别人强，所以本期就没有做特殊偏向，继续保持均衡参考。
+    </div>`;
+    html += `<div class="modal-text" style="margin-top:12px;">
+      下面是这 5 种思路最近 10 期具体的命中情况：
+    </div>`;
+    const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
+    for (const k in detailReasonData.allHits) {
+      html += `<div class="modal-text">· <strong>${names[k]}</strong>：抓准了 <strong>${detailReasonData.allHits[k]}</strong> 次</div>`;
+    }
+  } else {
+    html += `<div class="modal-text">
+      <strong>📊 调整依据：</strong><br>
+      系统在后台推演了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖，看看如果当时按这 5 种思路选号，谁最准。
+    </div>`;
+    
+    html += `<div class="modal-text">
+      <strong>🔍 各思路命中明细（近 ${detailReasonData.testWindow} 期）：</strong>
+    </div>`;
+    const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
+    for (const k in detailReasonData.allHits) {
+      const isMax = names[k] === detailReasonData.maxFactorName;
+      const isMin = names[k] === detailReasonData.minFactorName;
+      let mark = '';
+      if (isMax) mark = ' <span class="up">← 表现最好</span>';
+      if (isMin) mark = ' <span class="down">← 表现最差</span>';
+      html += `<div class="modal-text">· <strong>${names[k]}</strong>：抓准了 <strong>${detailReasonData.allHits[k]}</strong> 次${mark}</div>`;
+    }
+
+    html += `<div class="modal-text" style="margin-top:16px; padding-top:12px; border-top: 1px dashed rgba(46,213,115,0.2);">
+      <strong>⚙️ 本期调整结果：</strong><br>
+      ✅ <span class="up">「${detailReasonData.maxFactorName}」</span> 表现最好，参考比重从 <strong>${detailReasonData.oldUp}%</strong> 上调至 <strong>${detailReasonData.newUp}%</strong>。<br>
+      ❌ <span class="down">「${detailReasonData.minFactorName}」</span> 表现最差，参考比重从 <strong>${detailReasonData.oldDown}%</strong> 下调至 <strong>${detailReasonData.newDown}%</strong>。
+    </div>`;
+
+    html += `<div class="modal-text" style="margin-top:12px; font-size:12px; color:#9a94b0;">
+      补充说明：每次调整幅度固定为 3%，总量始终保持 100%。所以如果某一边上调，另一边必然下降相同的幅度，保证整体的平衡。
+    </div>`;
+  }
+
+  detailContent.innerHTML = html;
+  detailModal.classList.add('show');
+}
+
+function closeDetailModal() {
+  detailModal.classList.remove('show');
+}
+
+helpBtn.addEventListener('click', openDetailModal);
+modalCloseBtn.addEventListener('click', closeDetailModal);
+modalUnderstandBtn.addEventListener('click', closeDetailModal);
+detailModal.addEventListener('click', (e) => {
+  if (e.target === detailModal) closeDetailModal();
+});
 
 // ================= 下次开奖日期计算 =================
 function isHoliday(date) {
@@ -569,6 +742,8 @@ async function init() {
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
     countdownInterval = setInterval(updateCountdown, 30000);
+
+    // 不再自动弹出最新开奖弹窗，改为等待用户主动点击问号
 
   } catch (e) {
     dotData.className = 'dot err';
