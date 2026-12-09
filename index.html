@@ -366,7 +366,7 @@ async function fetchRecent100() {
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 let detailReasonData = null;
-let currentNumberReasons = null;
+let lockedNumberReasons = null; // 【核心修复】：专门锁存给界面展示的号码理由
 
 function runAdaptiveEngine(history) {
   const testWindow = 30;
@@ -567,12 +567,15 @@ function computeScores(history, isAdaptive = false) {
   blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topBlue = blueScores[0].num;
 
-  currentNumberReasons = {
-    red: topRed.map(n => ({ num: n, reason: redReasons[n] })),
-    blue: { num: topBlue, reason: blueReasons[topBlue] }
+  // 【核心修复】：返回时带上理由，不再依赖全局变量
+  return { 
+    red: topRed, 
+    blue: topBlue,
+    reasons: {
+      red: topRed.map(n => ({ num: n, reason: redReasons[n] })),
+      blue: { num: topBlue, reason: blueReasons[topBlue] }
+    }
   };
-
-  return { red: topRed, blue: topBlue };
 }
 
 /* ================================================================
@@ -633,9 +636,10 @@ function setBall(el, num, cls) {
   el.className = `ball ${cls}`;
 }
 
+// 【核心修复】：在展示号码的瞬间，把对应的理由“锁死”在当前状态里
 function showRecommend() {
   if (!modelResult) { toast('数据尚未就绪'); return; }
-  const { red, blue } = modelResult;
+  const { red, blue, reasons } = modelResult;
   
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => {
@@ -644,6 +648,9 @@ function showRecommend() {
     setTimeout(() => redBalls[i].classList.remove('reveal'), 400);
   });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
+
+  // 锁死理由，防止被后面的历史复盘计算覆盖
+  lockedNumberReasons = reasons;
 
   copyBtn.disabled = false;
 }
@@ -660,13 +667,14 @@ function openDetailModal() {
   if (!detailReasonData) return;
   let html = '';
 
-  if (currentNumberReasons) {
+  // 使用锁死的理由数据
+  if (lockedNumberReasons) {
     html += `<div class="modal-section">
       <div class="modal-section-title">🎯 下期推荐号码是怎么选出来的？</div>
       <div class="modal-text" style="margin-bottom:10px;">系统对每个号码进行了综合打分，以下是被选中的号码及其核心入选理由：</div>
     `;
     
-    currentNumberReasons.red.forEach(item => {
+    lockedNumberReasons.red.forEach(item => {
       html += `<div class="reason-item">
         <span class="num">${String(item.num).padStart(2, '0')}</span>
         <span class="desc">${item.reason}</span>
@@ -674,8 +682,8 @@ function openDetailModal() {
     });
 
     html += `<div class="reason-item" style="margin-top:12px;">
-      <span class="num blue">${String(currentNumberReasons.blue.num).padStart(2, '0')}</span>
-      <span class="desc">${currentNumberReasons.blue.reason}</span>
+      <span class="num blue">${String(lockedNumberReasons.blue.num).padStart(2, '0')}</span>
+      <span class="desc">${lockedNumberReasons.blue.reason}</span>
     </div>`;
 
     html += `</div>`;
@@ -800,6 +808,7 @@ async function init() {
 
     dotAlgo.className = 'dot ok';
 
+    // 此时 modelResult 里已经带上了锁定的理由
     showRecommend();
 
     const latestDraw = historyData[historyData.length - 1];
@@ -814,6 +823,7 @@ async function init() {
     
     latestPanel.classList.add('show');
 
+    // 这里为了复盘去跑历史，但这绝对影响不到上面锁定的 lockedNumberReasons 了
     const trainData = historyData.slice(0, historyData.length - 1); 
     const lastPredict = computeScores(trainData, true); 
 
