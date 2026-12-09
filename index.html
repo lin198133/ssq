@@ -9,7 +9,7 @@
   
   html, body {
     height: 100%;
-    overflow: hidden; /* 禁止滚动，强制一屏显示 */
+    overflow: hidden;
   }
 
   body {
@@ -21,7 +21,6 @@
     color: #e8e4f0;
   }
 
-  /* 主容器：自适应高度和宽度 */
   .app-container {
     width: 100%;
     max-width: 620px;
@@ -29,10 +28,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: clamp(6px, 1.5vh, 12px); /* 元素间距随屏幕高度自适应 */
+    gap: clamp(6px, 1.5vh, 12px);
   }
 
-  /* 顶部标题区 */
   .header-area {
     text-align: center;
     flex-shrink: 0;
@@ -48,7 +46,6 @@
     color: #7a7490; margin-top: 4px; 
   }
 
-  /* 状态栏 */
   .status-bar {
     display: flex; gap: clamp(8px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
     font-size: clamp(10px, 2.5vw, 12px); color: #8a84a0;
@@ -59,9 +56,8 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
-  /* 号码展示区 */
   .stage {
-    flex: 1; /* 占据剩余空间 */
+    flex: 1;
     background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
     padding: clamp(10px, 2vh, 20px) 10px;
@@ -78,7 +74,7 @@
   .ball-row { 
     display: flex; justify-content: center; 
     gap: clamp(4px, 1.5vw, 10px); 
-    flex-wrap: nowrap; /* 球永远不换行 */
+    flex-wrap: nowrap;
   }
   .ball {
     width: clamp(36px, 10vw, 54px); 
@@ -90,8 +86,6 @@
   }
   .ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); box-shadow: 0 4px 18px #c0392b55, inset 0 -3px 6px #00000033; color: #fff; }
   .ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); box-shadow: 0 4px 18px #0984e355, inset 0 -3px 6px #00000033; color: #fff; }
-  .ball.rolling { animation: shake .18s infinite; }
-  @keyframes shake { 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-4deg); } 50% { transform: translateY(1px) rotate(3deg); } 75% { transform: translateY(-2px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0); } }
   .ball.reveal { animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
   @keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 
@@ -99,7 +93,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 10px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 盘面鉴定条 */
   .eval-bar {
     margin-top: clamp(6px, 1.5vh, 12px); 
     padding: clamp(8px, 1.5vh, 12px); 
@@ -113,27 +106,7 @@
   .eval-desc, .eval-math, .eval-special, .eval-winner { margin-bottom: 4px; }
   .eval-winner { margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(240,194,127,0.3); color: #f0c27f; }
 
-  /* 按钮组 */
-  .btn-group { 
-    display: flex; gap: clamp(8px, 2vw, 16px); 
-    justify-content: center; width: 100%;
-    flex-shrink: 0;
-  }
-  .btn-group button {
-    flex: 1; 
-    padding: clamp(10px, 2vh, 16px) 10px; 
-    font-size: clamp(14px, 3.5vw, 18px); 
-    border-radius: 12px; border: none; font-weight: 600; 
-    cursor: pointer; letter-spacing: 1px;
-    transition: all .2s; font-family: inherit; white-space: nowrap;
-  }
-  button:disabled { opacity: .4; cursor: not-allowed; }
-  .btn-draw { background: linear-gradient(135deg, #fc5c7d, #6a82fb); color: #fff; box-shadow: 0 4px 16px #6a82fb44; }
-  .btn-draw:active:not(:disabled) { transform: scale(0.98); }
-  .btn-pick { background: rgba(255,255,255,0.07); color: #ccc; border: 1px solid rgba(255,255,255,0.1); }
-  .btn-pick:active:not(:disabled) { background: rgba(255,255,255,0.15); }
-
-  /* 推荐结果 */
+  /* 推荐结果（极简） */
   .recommend-box {
     width: 100%; background: rgba(46,213,115,0.05);
     border: 1px solid rgba(46,213,115,0.18); border-radius: 16px;
@@ -145,14 +118,12 @@
   .recommend-nums { font-size: clamp(14px, 3.5vw, 18px); line-height: 1.6; color: #d0cce0; }
   .recommend-nums strong { color: #f0c27f; }
 
-  /* 最新开奖信息面板 */
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
     padding: clamp(8px, 1.5vh, 12px) 12px;
     flex-shrink: 0;
   }
-  .latest-panel.show { display: block; }
   .latest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 4px; }
   .latest-title { font-size: clamp(11px, 2.5vw, 13px); color: #e8e4f0; font-weight: 600; }
   .latest-info { font-size: clamp(9px, 2vw, 11px); color: #6a6480; }
@@ -183,7 +154,6 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 针对非常矮的屏幕（比如横屏手机）做特殊微调 */
   @media (max-height: 600px) {
     h1 { font-size: 16px; }
     .subtitle { display: none; }
@@ -199,7 +169,7 @@
   
   <div class="header-area">
     <h1>双色球 · 选号助手</h1>
-    <p class="subtitle">点击按钮，自动生成号码并复制</p>
+    <p class="subtitle">打开即推荐，自动复制到剪贴板</p>
   </div>
 
   <div class="status-bar">
@@ -222,16 +192,10 @@
       <div class="eval-desc" id="evalDesc"></div>
       <div class="eval-math" id="evalMath"></div>
       <div class="eval-special" id="evalSpecial"></div>
-      <div class="eval-winner" id="evalWinner"></div>
     </div>
   </div>
 
-  <div class="btn-group">
-    <button class="btn-draw" id="btnDraw" disabled>🎲 机选一注</button>
-    <button class="btn-pick" id="btnPick" disabled>🧠 推荐一注</button>
-  </div>
-
-  <!-- 极简推荐结果 -->
+  <!-- 自动展示的推荐结果 -->
   <div class="recommend-box" id="recommendBox">
     <h3>▎为您推荐的号码</h3>
     <div class="recommend-nums" id="recommendNums"></div>
@@ -523,8 +487,6 @@ function analyzeNumbers(red, blue) {
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
-const btnDraw = document.getElementById('btnDraw');
-const btnPick = document.getElementById('btnPick');
 const recommendBox = document.getElementById('recommendBox');
 const recommendNums = document.getElementById('recommendNums');
 const latestPanel = document.getElementById('latestPanel');
@@ -541,13 +503,11 @@ const evalBar = document.getElementById('evalBar');
 const evalDesc = document.getElementById('evalDesc');
 const evalMath = document.getElementById('evalMath');
 const evalSpecial = document.getElementById('evalSpecial');
-const evalWinner = document.getElementById('evalWinner');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
 let historyData = null;
 let modelResult = null;
-let isAnimating = false;
 let countdownInterval = null;
 
 function toast(msg) {
@@ -574,21 +534,12 @@ async function copyText(text, successMsg) {
   }
 }
 
-function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function shuffleTake(arr, count) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a.slice(0, count);
-}
 function setBall(el, num, cls) {
   el.textContent = String(num).padStart(2, '0');
   el.className = `ball ${cls}`;
 }
 
-function renderEval(red, blue, isDraw = false) {
+function renderEval(red, blue) {
   const evalResult = analyzeNumbers(red, blue);
   evalDesc.innerHTML = evalResult.desc;
   evalMath.innerHTML = evalResult.math;
@@ -599,90 +550,7 @@ function renderEval(red, blue, isDraw = false) {
   } else {
     evalSpecial.style.display = 'none';
   }
-
-  if (isDraw) {
-    evalWinner.style.display = 'block';
-    evalWinner.innerHTML = `🏆 <b>优选结果：</b>从10组候选号中选出（得分 ${evalResult.score}）`;
-  } else {
-    evalWinner.style.display = 'none';
-  }
-
   evalBar.classList.add('show');
-}
-
-function playDraw() {
-  if (isAnimating) return;
-  isAnimating = true;
-  btnDraw.disabled = true;
-  btnPick.disabled = true;
-  recommendBox.classList.remove('show');
-  evalBar.classList.remove('show');
-
-  const redBalls = redRow.querySelectorAll('.ball');
-  const blueBall = blueRow.querySelector('.ball');
-
-  redBalls.forEach(b => { b.classList.add('rolling'); b.textContent = '??'; });
-  blueBall.classList.add('rolling');
-  blueBall.textContent = '??';
-
-  const rollTimer = setInterval(() => {
-    redBalls.forEach(b => { b.textContent = String(randomInt(1, 33)).padStart(2, '0'); });
-    blueBall.textContent = String(randomInt(1, 16)).padStart(2, '0');
-  }, 100);
-
-  setTimeout(() => {
-    clearInterval(rollTimer);
-    redBalls.forEach(b => b.classList.remove('rolling'));
-    blueBall.classList.remove('rolling');
-
-    const candidates = [];
-    for (let i = 0; i < 10; i++) {
-        const r = shuffleTake(Array.from({ length: 33 }, (_, i) => i + 1), 6).sort((a, b) => a - b);
-        const b = randomInt(1, 16);
-        const evalRes = analyzeNumbers(r, b);
-        candidates.push({ red: r, blue: b, score: evalRes.score, sum: evalRes.sum, ac: evalRes.ac });
-    }
-    
-    candidates.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        const devA = Math.abs(a.sum - 102);
-        const devB = Math.abs(b.sum - 102);
-        if (devA !== devB) return devA - devB;
-        return b.ac - a.ac;
-    });
-
-    const best = candidates[0];
-    const finalRed = best.red;
-    const finalBlue = best.blue;
-
-    finalRed.forEach((num, i) => {
-      setTimeout(() => {
-        setBall(redBalls[i], num, 'red');
-        redBalls[i].classList.add('reveal');
-        setTimeout(() => redBalls[i].classList.remove('reveal'), 400);
-      }, i * 150);
-    });
-
-    setTimeout(() => {
-      setBall(blueBall, finalBlue, 'blue');
-      blueBall.classList.add('reveal');
-      setTimeout(() => blueBall.classList.remove('reveal'), 400);
-    }, finalRed.length * 150 + 200);
-
-    setTimeout(() => {
-      isAnimating = false;
-      btnDraw.disabled = false;
-      btnPick.disabled = false;
-      
-      renderEval(finalRed, finalBlue, true);
-
-      const rStr = finalRed.map(n => String(n).padStart(2, '0')).join(' · ');
-      const bStr = String(finalBlue).padStart(2, '0');
-      copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 号码已自动复制！');
-
-    }, finalRed.length * 150 + 600);
-
-  }, 1000);
 }
 
 function showRecommend() {
@@ -694,11 +562,15 @@ function showRecommend() {
     `蓝球：<strong>${String(blue).padStart(2, '0')}</strong>`;
 
   const redBalls = redRow.querySelectorAll('.ball');
-  red.forEach((num, i) => setBall(redBalls[i], num, 'red'));
+  red.forEach((num, i) => {
+    setBall(redBalls[i], num, 'red');
+    redBalls[i].classList.add('reveal');
+    setTimeout(() => redBalls[i].classList.remove('reveal'), 400);
+  });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
   recommendBox.classList.add('show');
-  renderEval(red, blue, false);
+  renderEval(red, blue);
 
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
@@ -766,8 +638,8 @@ async function init() {
 
     dotAlgo.className = 'dot ok';
 
-    btnDraw.disabled = false;
-    btnPick.disabled = false;
+    // 打开网页直接展示推荐结果
+    showRecommend();
 
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
@@ -809,12 +681,6 @@ async function init() {
     toast('数据获取失败，请检查网络后刷新');
   }
 }
-
-btnDraw.addEventListener('click', playDraw);
-btnPick.addEventListener('click', () => {
-  if (!modelResult) { toast('数据尚未就绪'); return; }
-  showRecommend();
-});
 
 init();
 </script>
