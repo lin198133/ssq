@@ -66,7 +66,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 引擎微调原因（动态详细版） */
   .engine-reason {
     width: 100%;
     background: rgba(46,213,115,0.05);
@@ -82,7 +81,6 @@
   .engine-reason span.up { color: #2ed573; font-weight: bold; }
   .engine-reason span.down { color: #ff4757; font-weight: bold; }
 
-  /* 最新开奖面板 */
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
@@ -118,12 +116,91 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* =========================================
+     新增：最新开奖二级弹窗
+     ========================================= */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    padding: 20px;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+  
+  .modal-content {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(160deg, #1a1428 0%, #0f0c1a 100%);
+    border: 1px solid rgba(240, 194, 127, 0.3);
+    border-radius: 24px; padding: clamp(20px, 4vh, 32px) clamp(16px, 4vw, 24px);
+    position: relative; 
+    transform: scale(0.9); 
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    text-align: center;
+  }
+  .modal-overlay.show .modal-content { transform: scale(1); }
+
+  .modal-badge {
+    display: inline-block;
+    background: rgba(240, 194, 127, 0.15);
+    color: #f0c27f;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: clamp(11px, 2.8vw, 13px);
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-size: clamp(16px, 4vw, 20px);
+    color: #e8e4f0;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .modal-period {
+    font-size: clamp(12px, 3vw, 14px);
+    color: #8a84a0;
+    margin-bottom: 24px;
+  }
+
+  .modal-balls {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: clamp(6px, 2vw, 10px);
+    margin-bottom: 24px;
+  }
+  .modal-ball {
+    width: clamp(40px, 11vw, 52px); 
+    height: clamp(40px, 11vw, 52px); 
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 5vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .modal-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); box-shadow: 0 4px 16px #c0392b55; color: #fff; }
+  .modal-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); box-shadow: 0 4px 16px #0984e355; color: #fff; }
+
+  .modal-action {
+    width: 100%;
+    padding: clamp(12px, 2.5vh, 16px);
+    background: linear-gradient(135deg, #fc5c7d, #6a82fb);
+    color: #fff; border: none; border-radius: 14px;
+    font-size: clamp(15px, 3.8vw, 17px);
+    font-weight: 600; cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 20px #6a82fb44;
+    transition: all 0.2s;
+  }
+  .modal-action:active { transform: scale(0.97); }
+
   @media (max-height: 600px) {
     h1 { font-size: 16px; }
     .ball { width: 32px; height: 32px; font-size: 14px; }
     .label, .status-bar { display: none; }
     .latest-panel { padding: 8px; }
     .engine-reason { padding: 8px; font-size: 11px; line-height: 1.5; }
+    .modal-content { padding: 16px; }
+    .modal-balls { margin-bottom: 16px; }
+    .modal-period { margin-bottom: 16px; }
   }
 </style>
 </head>
@@ -152,7 +229,6 @@
     </div>
   </div>
 
-  <!-- 动态引擎微调原因 -->
   <div class="engine-reason" id="engineReason">
     <div class="engine-title">💡 本期调参说明</div>
     正在分析近期数据，动态调整选号侧重点…
@@ -178,6 +254,21 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- =========================================
+     最新开奖二级弹窗（默认展示）
+     ========================================= -->
+<div class="modal-overlay" id="lotteryModal">
+  <div class="modal-content">
+    <div class="modal-badge">最新开奖</div>
+    <div class="modal-title">上期开奖号码</div>
+    <div class="modal-period" id="modalPeriod">正在加载…</div>
+    <div class="modal-balls" id="modalBalls">
+      <!-- 动态注入号码 -->
+    </div>
+    <button class="modal-action" id="modalCloseBtn">知道了，看推荐号</button>
+  </div>
+</div>
 
 <script>
 /* ================================================================
@@ -239,7 +330,7 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层（动态引擎说明生成）
+   2. 算法层
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 
@@ -324,7 +415,6 @@ function runAdaptiveEngine(history) {
 
     algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${newUp}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${newDown}%</span>)`;
 
-    // 动态生成一段本期调参说明
     reasonEl.innerHTML = `
       <div class="engine-title">💡 本期调参说明</div>
       系统回顾了最近 10 期的开奖结果，发现：<br>
@@ -425,6 +515,12 @@ const toastEl = document.getElementById('toast');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
+// 弹窗元素
+const lotteryModal = document.getElementById('lotteryModal');
+const modalPeriod = document.getElementById('modalPeriod');
+const modalBalls = document.getElementById('modalBalls');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
 let historyData = null;
 let modelResult = null;
 let countdownInterval = null;
@@ -474,6 +570,23 @@ function showRecommend() {
   const bStr = String(blue).padStart(2, '0');
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
 }
+
+// 打开最新开奖弹窗
+function openLotteryModal(latestDraw) {
+  modalPeriod.textContent = `第 ${latestDraw.code} 期 · ${latestDraw.date || ''}`;
+  let ballsHtml = '';
+  latestDraw.red.forEach(n => {
+    ballsHtml += `<div class="modal-ball red">${String(n).padStart(2, '0')}</div>`;
+  });
+  ballsHtml += `<div class="modal-ball blue">${String(latestDraw.blue).padStart(2, '0')}</div>`;
+  modalBalls.innerHTML = ballsHtml;
+  lotteryModal.classList.add('show');
+}
+
+// 关闭弹窗
+modalCloseBtn.addEventListener('click', () => {
+  lotteryModal.classList.remove('show');
+});
 
 // ================= 下次开奖日期计算 =================
 function isHoliday(date) {
@@ -569,6 +682,9 @@ async function init() {
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
     countdownInterval = setInterval(updateCountdown, 30000);
+
+    // 核心：加载完成后立刻弹出最新开奖信息
+    openLotteryModal(latestDraw);
 
   } catch (e) {
     dotData.className = 'dot err';
