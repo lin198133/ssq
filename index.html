@@ -48,6 +48,7 @@
   }
   .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
+  /* 推荐号码区域 */
   .stage {
     flex: 1;
     background: rgba(255,255,255,0.035);
@@ -113,15 +114,27 @@
   .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .copy-btn:hover:not(:disabled) { background: rgba(46, 213, 115, 0.2); }
 
-  .latest-panel {
+  /* 底部信息区容器 */
+  .bottom-info-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* 两个面板之间的明显间距 */
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* 通用面板样式 */
+  .panel {
     width: 100%; background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
-    padding: clamp(12px, 2vh, 18px) 14px; flex-shrink: 0;
+    padding: clamp(12px, 2vh, 18px) 14px;
   }
-  .latest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; }
-  .latest-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
-  .latest-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
-  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;}
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; }
+  .panel-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
+  .panel-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
+
+  /* 最新开奖面板特有 */
+  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .mini-ball { 
     width: clamp(30px, 7vw, 38px); height: clamp(30px, 7vw, 38px); 
     border-radius: 50%; display: flex; align-items: center; justify-content: center; 
@@ -130,25 +143,26 @@
   .mini-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .mini-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
 
-  .predict-review { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.8; }
-  .review-highlight { color: #2ed573; font-weight: bold; }
-
-  /* 新增：复盘区的红蓝小球 */
+  /* 复盘面板特有 */
   .review-ball {
     display: inline-flex; justify-content: center; align-items: center;
-    width: 24px; height: 24px; border-radius: 50%;
-    font-size: 12px; font-weight: bold; margin: 0 2px;
+    width: 26px; height: 26px; border-radius: 50%;
+    font-size: 13px; font-weight: bold; margin: 0 2px;
   }
   .review-ball.red-hit { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .review-ball.blue-hit { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
-  .review-ball.miss { background: rgba(255,255,255,0.1); color: #8a84a0; border: 1px solid rgba(255,255,255,0.1); }
+  .review-ball.miss { background: rgba(255,255,255,0.08); color: #7a7490; border: 1px solid rgba(255,255,255,0.1); }
+  
+  .review-text { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.6; }
+  .review-highlight { color: #2ed573; font-weight: bold; }
 
-  .next-draw-tip { 
-    margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); 
+  /* 倒计时提示（放进最新开奖面板里） */
+  .countdown-tip { 
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); 
     display: flex; justify-content: space-between; align-items: center; 
     font-size: clamp(13px, 3vw, 15px); color: #b0aabf; flex-wrap: wrap; gap: 6px; 
   }
-  .next-draw-tip b { color: #f0c27f; }
+  .countdown-tip b { color: #f0c27f; }
 
   .toast { 
     position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%) translateY(20px); 
@@ -257,11 +271,12 @@
     font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
   }
 
-  @media (max-height: 600px) {
+  @media (max-height: 650px) {
     h1 { font-size: 16px; }
     .ball { width: 32px; height: 32px; font-size: 14px; }
     .label, .status-bar { display: none; }
-    .latest-panel { padding: 8px; }
+    .panel { padding: 8px; }
+    .bottom-info-area { gap: 8px; }
     .modal-content { padding: 16px; }
   }
 </style>
@@ -283,6 +298,7 @@
     </span>
   </div>
 
+  <!-- 推荐号码区域 -->
   <div class="stage">
     <div class="stage-header">
       <span class="stage-title">▎ 下期推荐号码</span>
@@ -304,20 +320,28 @@
     <button class="copy-btn" id="copyBtn" disabled>📋 复制</button>
   </div>
 
-  <div class="latest-panel" id="latestPanel">
-    <div class="latest-header">
-      <span class="latest-title">▎最新一期开奖</span>
-      <span class="latest-info" id="latestInfo"></span>
-    </div>
-    <div class="latest-balls" id="latestBalls"></div>
-    
-    <div class="predict-review" id="predictReview">
-      <div id="reviewText"></div>
+  <!-- 底部信息区（拆分为两个独立面板） -->
+  <div class="bottom-info-area">
+    <!-- 面板1：最新开奖 -->
+    <div class="panel" id="latestPanel">
+      <div class="panel-header">
+        <span class="panel-title">▎最新一期开奖</span>
+        <span class="panel-info" id="latestInfo"></span>
+      </div>
+      <div class="latest-balls" id="latestBalls"></div>
+      
+      <div class="countdown-tip" id="nextDrawTip">
+        <span>⏰ 下次开奖：<b id="nextDrawDate">计算中…</b></span>
+        <span id="countdownText" style="color:#2ed573; font-weight:600;"></span>
+      </div>
     </div>
 
-    <div class="next-draw-tip" id="nextDrawTip">
-      <span>⏰ 下次开奖：<b id="nextDrawDate">计算中…</b></span>
-      <span id="countdownText" style="color:#2ed573; font-weight:600;"></span>
+    <!-- 面板2：上次推荐复盘 -->
+    <div class="panel" id="reviewPanel" style="display:none;">
+      <div class="panel-header">
+        <span class="panel-title">▎ 上次推荐中奖情况</span>
+      </div>
+      <div class="review-text" id="reviewText"></div>
     </div>
   </div>
 
@@ -619,6 +643,7 @@ const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const copyBtn = document.getElementById('copyBtn');
 const latestPanel = document.getElementById('latestPanel');
+const reviewPanel = document.getElementById('reviewPanel');
 const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
 const nextDrawDate = document.getElementById('nextDrawDate');
@@ -629,7 +654,6 @@ const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
 const dotAlgo = document.getElementById('dotAlgo');
 const toastEl = document.getElementById('toast');
-const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
 const helpBtn = document.getElementById('helpBtn');
@@ -889,17 +913,14 @@ async function init() {
     const hitReds = lastPredict.red.filter(n => latestDraw.red.includes(n));
     const hitBlue = lastPredict.blue === latestDraw.blue ? 1 : 0;
 
-    // 【核心修改】：把推荐号码变成带颜色的球，并区分是否命中
     let reviewHtml = `上次推荐：<br>`;
     
-    // 渲染推荐的红球
-    reviewHtml += `<div style="margin-bottom: 4px;">`;
+    reviewHtml += `<div style="margin: 6px 0 10px 0;">`;
     lastPredict.red.forEach(n => {
       const isHit = latestDraw.red.includes(n);
       const cls = isHit ? 'review-ball red-hit' : 'review-ball miss';
       reviewHtml += `<span class="${cls}">${String(n).padStart(2,'0')}</span>`;
     });
-    // 渲染推荐的蓝球
     const isBlueHit = latestDraw.blue === lastPredict.blue;
     const blueCls = isBlueHit ? 'review-ball blue-hit' : 'review-ball miss';
     reviewHtml += `<span class="${blueCls}">${String(lastPredict.blue).padStart(2,'0')}</span>`;
@@ -917,7 +938,9 @@ async function init() {
     }
     
     reviewText.innerHTML = reviewHtml;
-    predictReview.classList.add('show');
+    
+    // 【核心修改】：显示独立的复盘面板
+    reviewPanel.style.display = 'block';
 
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
