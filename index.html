@@ -32,11 +32,22 @@
   .status-bar {
     display: flex; gap: clamp(8px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
     font-size: clamp(10px, 2.5vw, 12px); color: #8a84a0; flex-shrink: 0;
+    align-items: center;
   }
   .status-bar span { display: flex; align-items: center; gap: 4px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: #5a5470; }
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
+
+  /* 小问号按钮 */
+  .help-btn {
+    background: rgba(46,213,115,0.2); color: #2ed573;
+    border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
+    width: 16px; height: 16px; display: inline-flex; justify-content: center; align-items: center;
+    font-size: 10px; font-weight: bold; cursor: pointer; transition: all 0.2s;
+    flex-shrink: 0; margin-left: 4px;
+  }
+  .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
   .stage {
     flex: 1;
@@ -66,7 +77,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
-  /* 新增：大复制按钮 */
   .copy-btn {
     margin-top: clamp(10px, 2vh, 16px);
     padding: clamp(10px, 2vh, 14px) clamp(20px, 5vw, 32px);
@@ -79,33 +89,6 @@
   }
   .copy-btn:active { transform: scale(0.96); }
   .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .engine-reason {
-    width: 100%;
-    background: rgba(46,213,115,0.05);
-    border: 1px solid rgba(46,213,115,0.18); 
-    border-radius: 16px;
-    padding: clamp(12px, 2.5vh, 18px);
-    font-size: clamp(12px, 3vw, 14px); 
-    color: #c0bcd0; 
-    line-height: 1.8;
-    flex-shrink: 0;
-  }
-  .engine-title { 
-    color: #2ed573; font-weight: 600; margin-bottom: 6px; font-size: clamp(13px, 3.2vw, 15px); 
-    display: flex; align-items: center; gap: 8px;
-  }
-  .engine-reason span.up { color: #2ed573; font-weight: bold; }
-  .engine-reason span.down { color: #ff4757; font-weight: bold; }
-
-  .help-btn {
-    background: rgba(46,213,115,0.2); color: #2ed573;
-    border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
-    width: 20px; height: 20px; display: inline-flex; justify-content: center; align-items: center;
-    font-size: 12px; font-weight: bold; cursor: pointer; transition: all 0.2s;
-    flex-shrink: 0;
-  }
-  .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
@@ -203,7 +186,6 @@
     .ball { width: 32px; height: 32px; font-size: 14px; }
     .label, .status-bar { display: none; }
     .latest-panel { padding: 8px; }
-    .engine-reason { padding: 8px; font-size: 11px; line-height: 1.5; }
     .modal-content { padding: 16px; }
   }
 </style>
@@ -218,7 +200,11 @@
 
   <div class="status-bar">
     <span><i class="dot" id="dotData"></i><span id="statusData">正在获取数据…</span></span>
-    <span><i class="dot" id="dotAlgo"></i><span id="statusAlgo">系统初始化中…</span></span>
+    <span>
+      <i class="dot" id="dotAlgo"></i>
+      <span id="statusAlgo">系统初始化中…</span>
+      <button class="help-btn" id="helpBtn" title="查看详细调参说明">?</button>
+    </span>
   </div>
 
   <div class="stage">
@@ -232,14 +218,6 @@
       <div class="ball blue">?</div>
     </div>
     <button class="copy-btn" id="copyBtn" disabled>📋 一键复制号码</button>
-  </div>
-
-  <div class="engine-reason" id="engineReason">
-    <div class="engine-title">
-      💡 本期调参说明
-      <button class="help-btn" id="helpBtn">?</button>
-    </div>
-    <div id="engineReasonShort">正在分析近期数据，动态调整选号侧重点…</div>
   </div>
 
   <div class="latest-panel" id="latestPanel">
@@ -406,7 +384,6 @@ function runAdaptiveEngine(history) {
     if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
   }
 
-  const reasonEl = document.getElementById('engineReasonShort');
   const algoEl = document.getElementById('statusAlgo');
 
   if (maxFactor !== minFactor) {
@@ -419,12 +396,8 @@ function runAdaptiveEngine(history) {
     const newUp = (weights[maxFactor] * 100).toFixed(0);
     const newDown = (weights[minFactor] * 100).toFixed(0);
 
+    // 顶部简短显示：引擎就绪 · 动态调参中 (近期热门号↑28% / 憋太久的冷号↓17%)
     algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${newUp}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${newDown}%</span>)`;
-
-    reasonEl.innerHTML = `
-      系统回顾最近 10 期发现：<span class="up">「${factorNames[maxFactor]}」</span> 最管用（抓准 ${maxHit} 次），权重从 ${oldUp}% 调高至 <b>${newUp}%</b>；<br>
-      <span class="down">「${factorNames[minFactor]}」</span> 最近不太灵，权重从 ${oldDown}% 调低至 <b>${newDown}%</b>。
-    `;
 
     detailReasonData = {
       maxFactorName: factorNames[maxFactor],
@@ -440,8 +413,6 @@ function runAdaptiveEngine(history) {
     };
   } else {
     algoEl.textContent = `引擎就绪 · 动态调参中`;
-    reasonEl.innerHTML = `最近 10 期各种选号思路表现差不多，本期保持均衡参考。`;
-    
     detailReasonData = {
       isBalanced: true,
       allHits: factorHits,
@@ -587,11 +558,9 @@ function showRecommend() {
   });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
-  // 启用复制按钮
   copyBtn.disabled = false;
 }
 
-// 复制按钮点击逻辑
 copyBtn.addEventListener('click', () => {
   if (!modelResult) return;
   const { red, blue } = modelResult;
