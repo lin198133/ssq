@@ -56,6 +56,7 @@
     display: flex; flex-direction: column;
     justify-content: center; align-items: center;
     overflow: hidden;
+    position: relative; /* 用于定位右下角的复制按钮 */
   }
   .label { 
     font-size: clamp(11px, 2.8vw, 14px); color: #6a6480; letter-spacing: 2px; 
@@ -76,18 +77,25 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
+  /* 小号复制按钮，右下角低调放置 */
   .copy-btn {
-    margin-top: clamp(10px, 2vh, 16px);
-    padding: clamp(10px, 2vh, 14px) clamp(20px, 5vw, 32px);
-    background: linear-gradient(135deg, #2ed573, #0abf53);
-    color: #fff; border: none; border-radius: 12px;
-    font-size: clamp(14px, 3.5vw, 16px); font-weight: 600;
-    cursor: pointer; font-family: inherit; letter-spacing: 1px;
-    box-shadow: 0 6px 20px rgba(46, 213, 115, 0.3);
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    padding: 4px 10px;
+    background: rgba(46, 213, 115, 0.1);
+    color: #2ed573;
+    border: 1px solid rgba(46, 213, 115, 0.25);
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
     transition: all 0.2s;
+    letter-spacing: 0;
   }
-  .copy-btn:active { transform: scale(0.96); }
+  .copy-btn:active { transform: scale(0.95); }
   .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .copy-btn:hover:not(:disabled) { background: rgba(46, 213, 115, 0.2); }
 
   .latest-panel {
     width: 100%; background: rgba(255,255,255,0.035);
@@ -245,7 +253,7 @@
     <span>
       <i class="dot" id="dotAlgo"></i>
       <span id="statusAlgo">系统初始化中…</span>
-      <button class="help-btn" id="helpBtn" title="查看详细调参说明">?</button>
+      <button class="help-btn" id="helpBtn" title="查看详细说明">?</button>
     </span>
   </div>
 
@@ -259,7 +267,8 @@
     <div class="ball-row" id="blueRow">
       <div class="ball blue">?</div>
     </div>
-    <button class="copy-btn" id="copyBtn" disabled>📋 一键复制号码</button>
+    <!-- 小号复制按钮，绝对定位在右下角 -->
+    <button class="copy-btn" id="copyBtn" disabled>📋 复制</button>
   </div>
 
   <div class="latest-panel" id="latestPanel">
@@ -283,11 +292,11 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- 详细调参说明弹窗（新增号码推荐理由） -->
+<!-- 详细说明弹窗 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title-lg">💡 详细调参说明</div>
+      <div class="modal-title-lg">💡 详细说明</div>
       <button class="modal-close" id="modalCloseBtn">✕</button>
     </div>
     <div id="detailContent"></div>
@@ -359,10 +368,10 @@ async function fetchRecent100() {
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 let detailReasonData = null;
-let currentNumberReasons = null; // 存放本期号码推荐理由
+let currentNumberReasons = null;
 
 function runAdaptiveEngine(history) {
-  const testWindow = 30; // 回溯窗口改为 30 期
+  const testWindow = 30;
   if (history.length < testWindow + 10) return; 
   
   const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
@@ -463,7 +472,6 @@ function runAdaptiveEngine(history) {
   }
 }
 
-// 计算推荐分数，并记录每个号码的“推荐理由”
 function computeScores(history, isAdaptive = false) {
   const n = history.length;
   const shortW = 20, midW = 50;
@@ -506,8 +514,7 @@ function computeScores(history, isAdaptive = false) {
   const rTransN = norm(redTransitionScore, 34);
 
   const redScores = [];
-  const redReasons = {}; // 记录每个红球的主要推荐理由
-
+  const redReasons = {};
   const w = isAdaptive ? weights : { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 
   for (let r = 1; r <= 33; r++) {
@@ -518,7 +525,6 @@ function computeScores(history, isAdaptive = false) {
     const omi = redOmission[r];
     const transPct = (redTransitionScore[r] * 100).toFixed(1);
 
-    // 找出这个号码最强的一项，作为它的入选理由
     const maxVal = Math.max(rShortN[r], rMidN[r], rAllN[r], rOmiN[r], rTransN[r]);
     let reason = "";
     if (maxVal === rShortN[r] && rShortN[r] > 0.25) {
@@ -563,7 +569,6 @@ function computeScores(history, isAdaptive = false) {
   blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topBlue = blueScores[0].num;
 
-  // 存储最终选出的号码及理由
   currentNumberReasons = {
     red: topRed.map(n => ({ num: n, reason: redReasons[n] })),
     blue: { num: topBlue, reason: blueReasons[topBlue] }
@@ -657,14 +662,12 @@ function openDetailModal() {
   if (!detailReasonData) return;
   let html = '';
 
-  // 第一部分：本期号码推荐理由
   if (currentNumberReasons) {
     html += `<div class="modal-section">
       <div class="modal-section-title">🎯 本期号码是怎么选出来的？</div>
       <div class="modal-text" style="margin-bottom:10px;">系统对每个号码进行了综合打分，以下是被选中的号码及其核心入选理由：</div>
     `;
     
-    // 红球理由
     currentNumberReasons.red.forEach(item => {
       html += `<div class="reason-item">
         <span class="num">${String(item.num).padStart(2, '0')}</span>
@@ -672,7 +675,6 @@ function openDetailModal() {
       </div>`;
     });
 
-    // 蓝球理由
     html += `<div class="reason-item" style="margin-top:12px;">
       <span class="num blue">${String(currentNumberReasons.blue.num).padStart(2, '0')}</span>
       <span class="desc">${currentNumberReasons.blue.reason}</span>
@@ -681,7 +683,6 @@ function openDetailModal() {
     html += `</div>`;
   }
 
-  // 第二部分：引擎调参说明
   html += `<div class="modal-section">
     <div class="modal-section-title">⚙️ 引擎调参说明</div>
   `;
