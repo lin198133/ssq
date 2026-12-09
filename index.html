@@ -84,7 +84,6 @@
   .engine-reason span.up { color: #2ed573; font-weight: bold; }
   .engine-reason span.down { color: #ff4757; font-weight: bold; }
 
-  /* 问号小按钮 */
   .help-btn {
     background: rgba(46,213,115,0.2); color: #2ed573;
     border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
@@ -129,9 +128,6 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* =========================================
-     新增：详细调参说明弹窗
-     ========================================= */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
@@ -223,7 +219,6 @@
     </div>
   </div>
 
-  <!-- 引擎调参说明 -->
   <div class="engine-reason" id="engineReason">
     <div class="engine-title">
       💡 本期调参说明
@@ -253,9 +248,7 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- =========================================
-     详细调参说明弹窗
-     ========================================= -->
+<!-- 详细调参说明弹窗 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -330,7 +323,7 @@ async function fetchRecent100() {
    2. 算法层
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
-let detailReasonData = null; // 用来存最新的动态调参数据，供弹窗使用
+let detailReasonData = null;
 
 function runAdaptiveEngine(history) {
   const testWindow = 10;
@@ -418,7 +411,6 @@ function runAdaptiveEngine(history) {
       <span class="down">「${factorNames[minFactor]}」</span> 最近不太灵，权重从 ${oldDown}% 调低至 <b>${newDown}%</b>。
     `;
 
-    // 存储详细数据供弹窗使用
     detailReasonData = {
       maxFactorName: factorNames[maxFactor],
       maxHit: maxHit,
@@ -431,7 +423,6 @@ function runAdaptiveEngine(history) {
       allHits: factorHits,
       testWindow: testWindow
     };
-
   } else {
     algoEl.textContent = `引擎就绪 · 动态调参中`;
     reasonEl.innerHTML = `最近 10 期各种选号思路表现差不多，本期保持均衡参考。`;
@@ -529,7 +520,6 @@ const toastEl = document.getElementById('toast');
 const predictReview = document.getElementById('predictReview');
 const reviewText = document.getElementById('reviewText');
 
-// 弹窗相关元素
 const helpBtn = document.getElementById('helpBtn');
 const detailModal = document.getElementById('detailModal');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
@@ -581,12 +571,12 @@ function showRecommend() {
   });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
+  // 核心：自动复制号码到剪贴板
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
-  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已复制！');
+  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已自动复制！');
 }
 
-// 动态生成详细弹窗内容
 function openDetailModal() {
   if (!detailReasonData) return;
 
@@ -709,6 +699,7 @@ async function init() {
 
     dotAlgo.className = 'dot ok';
 
+    // 自动生成推荐号码 + 自动复制
     showRecommend();
 
     const latestDraw = historyData[historyData.length - 1];
@@ -742,8 +733,6 @@ async function init() {
     updateCountdown();
     if (countdownInterval) clearInterval(countdownInterval);
     countdownInterval = setInterval(updateCountdown, 30000);
-
-    // 不再自动弹出最新开奖弹窗，改为等待用户主动点击问号
 
   } catch (e) {
     dotData.className = 'dot err';
