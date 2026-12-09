@@ -39,7 +39,6 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
-  /* 小问号按钮 */
   .help-btn {
     background: rgba(46,213,115,0.2); color: #2ed573;
     border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
@@ -174,6 +173,49 @@
   .modal-text span.up { color: #2ed573; font-weight: bold; }
   .modal-text span.down { color: #ff4757; font-weight: bold; }
 
+  .modal-section {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed rgba(255,255,255,0.08);
+  }
+  .modal-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .modal-section-title {
+    font-size: clamp(13px, 3.2vw, 15px);
+    color: #74b9ff;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .reason-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: clamp(12px, 2.8vw, 13px);
+    line-height: 1.6;
+  }
+  .reason-item .num {
+    flex-shrink: 0;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(252, 92, 125, 0.2);
+    color: #fc5c7d;
+    font-weight: bold;
+    font-size: 11px;
+  }
+  .reason-item .num.blue {
+    background: rgba(116, 185, 255, 0.2);
+    color: #74b9ff;
+  }
+  .reason-item .desc { color: #b0aabf; }
+
   .modal-btn {
     width: 100%; padding: 12px; margin-top: 16px;
     background: linear-gradient(135deg, #fc5c7d, #6a82fb);
@@ -241,7 +283,7 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- 详细调参说明弹窗 -->
+<!-- 详细调参说明弹窗（新增号码推荐理由） -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -313,14 +355,14 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层（自适应引擎，回溯窗口 30 期）
+   2. 算法层
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 let detailReasonData = null;
+let currentNumberReasons = null; // 存放本期号码推荐理由
 
 function runAdaptiveEngine(history) {
-  // 【核心调整】：回溯窗口从 10 期拉长到 30 期，让系统更稳重
-  const testWindow = 30;
+  const testWindow = 30; // 回溯窗口改为 30 期
   if (history.length < testWindow + 10) return; 
   
   const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
@@ -391,7 +433,6 @@ function runAdaptiveEngine(history) {
     const oldUp = (weights[maxFactor] * 100).toFixed(0);
     const oldDown = (weights[minFactor] * 100).toFixed(0);
     
-    // 微调幅度保持 3%
     weights[maxFactor] += 0.03;
     weights[minFactor] -= 0.03;
     
@@ -422,6 +463,7 @@ function runAdaptiveEngine(history) {
   }
 }
 
+// 计算推荐分数，并记录每个号码的“推荐理由”
 function computeScores(history, isAdaptive = false) {
   const n = history.length;
   const shortW = 20, midW = 50;
@@ -464,27 +506,68 @@ function computeScores(history, isAdaptive = false) {
   const rTransN = norm(redTransitionScore, 34);
 
   const redScores = [];
+  const redReasons = {}; // 记录每个红球的主要推荐理由
+
   const w = isAdaptive ? weights : { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 
   for (let r = 1; r <= 33; r++) {
     const s = w.short * rShortN[r] + w.mid * rMidN[r] + w.all * rAllN[r] + w.omi * rOmiN[r] + w.trans * rTransN[r];
     redScores.push({ num: r, score: s });
+
+    const fShort = redFreqShort[r];
+    const omi = redOmission[r];
+    const transPct = (redTransitionScore[r] * 100).toFixed(1);
+
+    // 找出这个号码最强的一项，作为它的入选理由
+    const maxVal = Math.max(rShortN[r], rMidN[r], rAllN[r], rOmiN[r], rTransN[r]);
+    let reason = "";
+    if (maxVal === rShortN[r] && rShortN[r] > 0.25) {
+      reason = `近20期里很活跃，露脸了 ${fShort} 次，属于当下的“热号”。`;
+    } else if (maxVal === rOmiN[r] && rOmiN[r] > 0.25) {
+      reason = `已经憋了 ${omi} 期没出，冷得够久了，系统判断可能有“回补”机会。`;
+    } else if (maxVal === rTransN[r] && rTransN[r] > 0.25) {
+      reason = `与近期开奖号关联度高（历史伴随概率 ${transPct}%），有时会跟着一起出。`;
+    } else if (maxVal === rMidN[r] && rMidN[r] > 0.3) {
+      reason = `中期走势很稳，近50期频繁出现，是系统的“底仓”选择。`;
+    } else {
+      reason = `各项指标都很均衡，没有明显短板，属于稳健型号码。`;
+    }
+    redReasons[r] = reason;
   }
 
   const bAllN = norm(blueFreqAll, 17);
   const bShortN = norm(blueFreqShort, 17);
   const bOmiN = norm(blueOmission, 17);
   const blueScores = [];
+  const blueReasons = {};
 
   for (let b = 1; b <= 16; b++) {
     const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
     blueScores.push({ num: b, score: s });
+    
+    const omi = blueOmission[b];
+    const fShort = blueFreqShort[b];
+    let reason = "";
+    if (bOmiN[b] > 0.7) {
+      reason = `这蓝球很久没出了（遗漏 ${omi} 期），系统认为快到“该出”的时候了。`;
+    } else if (bShortN[b] > 0.5) {
+      reason = `近期蓝球里它比较活跃（近20期出了 ${fShort} 次），顺势追它。`;
+    } else {
+      reason = `各项数据都居中，没有大起大落，属于稳妥选择。`;
+    }
+    blueReasons[b] = reason;
   }
 
   redScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topRed = redScores.slice(0, 6).map(x => x.num).sort((a, b) => a - b);
   blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topBlue = blueScores[0].num;
+
+  // 存储最终选出的号码及理由
+  currentNumberReasons = {
+    red: topRed.map(n => ({ num: n, reason: redReasons[n] })),
+    blue: { num: topBlue, reason: blueReasons[topBlue] }
+  };
 
   return { red: topRed, blue: topBlue };
 }
@@ -574,6 +657,35 @@ function openDetailModal() {
   if (!detailReasonData) return;
   let html = '';
 
+  // 第一部分：本期号码推荐理由
+  if (currentNumberReasons) {
+    html += `<div class="modal-section">
+      <div class="modal-section-title">🎯 本期号码是怎么选出来的？</div>
+      <div class="modal-text" style="margin-bottom:10px;">系统对每个号码进行了综合打分，以下是被选中的号码及其核心入选理由：</div>
+    `;
+    
+    // 红球理由
+    currentNumberReasons.red.forEach(item => {
+      html += `<div class="reason-item">
+        <span class="num">${String(item.num).padStart(2, '0')}</span>
+        <span class="desc">${item.reason}</span>
+      </div>`;
+    });
+
+    // 蓝球理由
+    html += `<div class="reason-item" style="margin-top:12px;">
+      <span class="num blue">${String(currentNumberReasons.blue.num).padStart(2, '0')}</span>
+      <span class="desc">${currentNumberReasons.blue.reason}</span>
+    </div>`;
+
+    html += `</div>`;
+  }
+
+  // 第二部分：引擎调参说明
+  html += `<div class="modal-section">
+    <div class="modal-section-title">⚙️ 引擎调参说明</div>
+  `;
+
   if (detailReasonData.isBalanced) {
     html += `<div class="modal-text">
       系统在后台回顾了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖数据，发现这 5 种选号思路最近的命中表现都差不多，谁也没有明显比别人强，所以本期就没有做特殊偏向，继续保持均衡参考。
@@ -610,6 +722,8 @@ function openDetailModal() {
       补充说明：每次调整幅度固定为 3%，总量始终保持 100%。所以如果某一边上调，另一边必然下降相同的幅度，保证整体的平衡。
     </div>`;
   }
+  
+  html += `</div>`;
 
   detailContent.innerHTML = html;
   detailModal.classList.add('show');
