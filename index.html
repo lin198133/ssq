@@ -48,16 +48,36 @@
   }
   .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
+  /* 推荐号码区域（包含新标题栏） */
   .stage {
     flex: 1;
     background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-    padding: clamp(16px, 3vh, 28px) 10px;
+    padding: clamp(12px, 2vh, 20px) clamp(10px, 2vw, 16px);
     display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
+    justify-content: space-between; /* 调整这里，让内容和标题分开 */
     overflow: hidden;
     position: relative;
   }
+  
+  /* 新增：推荐区标题栏 */
+  .stage-header {
+    width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .stage-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
+  .stage-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
+
+  /* 中间球体区域 */
+  .stage-body {
+    flex: 1;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    width: 100%;
+  }
+
   .label { 
     font-size: clamp(11px, 2.8vw, 14px); color: #6a6480; letter-spacing: 2px; 
     margin-bottom: clamp(8px, 2vh, 16px); 
@@ -257,15 +277,24 @@
   </div>
 
   <div class="stage">
-    <div class="label">红球 · 6个</div>
-    <div class="ball-row" id="redRow">
-      <div class="ball red">?</div><div class="ball red">?</div><div class="ball red">?</div>
-      <div class="ball red">?</div><div class="ball red">?</div><div class="ball red">?</div>
+    <!-- 新增：推荐号码的标题栏 -->
+    <div class="stage-header">
+      <span class="stage-title">▎ 下期推荐号码</span>
+      <span class="stage-info" id="nextPredictInfo">正在计算下期期号…</span>
     </div>
-    <div class="divider"><span>蓝球</span></div>
-    <div class="ball-row" id="blueRow">
-      <div class="ball blue">?</div>
+    
+    <div class="stage-body">
+      <div class="label">红球 · 6个</div>
+      <div class="ball-row" id="redRow">
+        <div class="ball red">?</div><div class="ball red">?</div><div class="ball red">?</div>
+        <div class="ball red">?</div><div class="ball red">?</div><div class="ball red">?</div>
+      </div>
+      <div class="divider"><span>蓝球</span></div>
+      <div class="ball-row" id="blueRow">
+        <div class="ball blue">?</div>
+      </div>
     </div>
+    
     <button class="copy-btn" id="copyBtn" disabled>📋 复制</button>
   </div>
 
@@ -588,6 +617,7 @@ const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
 const nextDrawDate = document.getElementById('nextDrawDate');
 const countdownText = document.getElementById('countdownText');
+const nextPredictInfo = document.getElementById('nextPredictInfo'); // 新增
 const statusData = document.getElementById('statusData');
 const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
@@ -742,7 +772,6 @@ detailModal.addEventListener('click', (e) => {
   if (e.target === detailModal) closeDetailModal();
 });
 
-// 【核心新增】：获取中奖奖级与奖金
 function getPrizeInfo(hitRed, hitBlue) {
   if (hitRed === 6 && hitBlue === 1) return '一等奖（浮动奖金，最高 1000 万）';
   if (hitRed === 6 && hitBlue === 0) return '二等奖（浮动奖金，通常几十万）';
@@ -754,7 +783,7 @@ function getPrizeInfo(hitRed, hitBlue) {
   if (hitRed === 2 && hitBlue === 1) return '六等奖（固定 5 元）';
   if (hitRed === 1 && hitBlue === 1) return '六等奖（固定 5 元）';
   if (hitRed === 0 && hitBlue === 1) return '六等奖（固定 5 元）';
-  return null; // 没中
+  return null;
 }
 
 // ================= 下次开奖日期计算 =================
@@ -823,6 +852,23 @@ async function init() {
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
     
+    // 【核心新增】：推算下一期的期号和开奖日期
+    let nextCodeStr = "待定";
+    let nextDateStr = "";
+    
+    const currentCodeNum = parseInt(latestDraw.code.replace(/\D/g, ''));
+    if (!isNaN(currentCodeNum)) {
+        nextCodeStr = "第 " + (currentCodeNum + 1) + " 期";
+    }
+    
+    const nextDrawInfo = getNextDrawDate();
+    if (nextDrawInfo) {
+        const parts = nextDrawInfo.dateStr.split(' ');
+        nextDateStr = parts[0];
+    }
+    
+    nextPredictInfo.textContent = `${nextCodeStr} | ${nextDateStr}`;
+
     let ballsHtml = '';
     latestDraw.red.forEach(n => {
       ballsHtml += `<div class="mini-ball red">${String(n).padStart(2, '0')}</div>`;
@@ -845,7 +891,6 @@ async function init() {
     } else {
       reviewHtml += `结果：中了 <span class="review-highlight">${hitReds.length}</span> 个红球，<span class="review-highlight">${hitBlue}</span> 个蓝球 `;
       
-      // 调用中奖判断逻辑
       const prize = getPrizeInfo(hitReds.length, hitBlue);
       if (prize) {
         reviewHtml += `<br>🎁 获得：<span style="color:#f0c27f; font-weight:bold;">${prize}</span>`;
