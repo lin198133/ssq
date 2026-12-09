@@ -6,54 +6,72 @@
 <title>双色球 · 智能选号</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
+  
+  /* 核心：禁止页面滚动，锁死100%高度 */
+  html, body { 
+    height: 100%; 
+    overflow: hidden; 
+    background: #0f0c1a;
+  }
+  
   body {
     font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
     background: linear-gradient(160deg, #0f0c1a 0%, #1a1428 45%, #0d1a1f 100%);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    padding: 10px; color: #e8e4f0;
+    color: #e8e4f0;
+    padding: 8px; /* 给屏幕边缘留一点点缝隙 */
   }
 
+  /* 主容器：自适应高度，内部靠 flex 分配空间 */
   .app-container {
-    width: 100%; max-width: 620px; height: 100%;
-    display: flex; flex-direction: column;
+    width: 100%; 
+    max-width: 620px; 
+    height: 100%;
+    display: flex; 
+    flex-direction: column;
     justify-content: space-between;
-    gap: clamp(6px, 1.5vh, 12px);
+    gap: clamp(4px, 1.2vh, 12px); /* 模块之间的间距随屏幕高度自适应 */
   }
 
+  /* 头部 */
   .header-area { text-align: center; flex-shrink: 0; }
   h1 { 
-    font-size: clamp(18px, 4vw, 24px); font-weight: 600; letter-spacing: 2px;
+    /* 字号自适应：最小14px，最大22px，随屏幕宽度变 */
+    font-size: clamp(14px, 4.5vw, 22px); 
+    font-weight: 600; letter-spacing: 2px;
     background: linear-gradient(90deg, #f0c27f, #fc5c7d, #6a82fb);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
   }
 
+  /* 状态栏 */
   .status-bar {
-    display: flex; gap: clamp(8px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
-    font-size: clamp(10px, 2.5vw, 12px); color: #8a84a0; flex-shrink: 0;
+    display: flex; gap: clamp(6px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
+    font-size: clamp(9px, 2.5vw, 12px); color: #8a84a0; flex-shrink: 0;
     align-items: center;
   }
   .status-bar span { display: flex; align-items: center; gap: 4px; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #5a5470; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #5a5470; flex-shrink: 0; }
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
+  /* 帮助问号 */
   .help-btn {
     background: rgba(46,213,115,0.2); color: #2ed573;
     border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
-    width: 16px; height: 16px; display: inline-flex; justify-content: center; align-items: center;
-    font-size: 10px; font-weight: bold; cursor: pointer; transition: all 0.2s;
-    flex-shrink: 0; margin-left: 4px;
+    width: clamp(14px, 4vw, 18px); height: clamp(14px, 4vw, 18px); 
+    display: inline-flex; justify-content: center; align-items: center;
+    font-size: clamp(9px, 2.5vw, 11px); font-weight: bold; cursor: pointer; 
+    transition: all 0.2s; flex-shrink: 0; margin-left: 4px;
   }
-  .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
-  /* 推荐号码区域 */
+  /* 推荐号码主区域：占据剩余的全部空间 */
   .stage {
-    flex: 1;
+    flex: 1; /* 自动撑满剩余高度 */
     background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-    padding: clamp(12px, 2vh, 20px) clamp(10px, 2vw, 16px);
+    border: 1px solid rgba(255,255,255,0.08); 
+    border-radius: clamp(12px, 3vw, 20px);
+    padding: clamp(8px, 2vh, 20px) clamp(8px, 2vw, 16px);
     display: flex; flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
@@ -63,11 +81,11 @@
   .stage-header {
     width: 100%;
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px;
+    margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 6px;
     flex-shrink: 0;
   }
-  .stage-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
-  .stage-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
+  .stage-title { font-size: clamp(12px, 3.5vw, 15px); color: #e8e4f0; font-weight: 600; }
+  .stage-info { font-size: clamp(10px, 3vw, 13px); color: #8a84a0; }
 
   .stage-body {
     flex: 1;
@@ -77,207 +95,127 @@
   }
 
   .label { 
-    font-size: clamp(11px, 2.8vw, 14px); color: #6a6480; letter-spacing: 2px; 
-    margin-bottom: clamp(8px, 2vh, 16px); 
+    font-size: clamp(10px, 2.8vw, 13px); color: #6a6480; letter-spacing: 2px; 
+    margin-bottom: clamp(6px, 1.5vh, 12px); 
   }
-  .ball-row { display: flex; justify-content: center; gap: clamp(4px, 1.5vw, 10px); flex-wrap: nowrap; }
+  
+  /* 号码球自适应 */
+  .ball-row { display: flex; justify-content: center; gap: clamp(3px, 1.2vw, 10px); flex-wrap: nowrap; }
   .ball {
-    width: clamp(38px, 10vw, 56px); height: clamp(38px, 10vw, 56px); 
+    /* 根据屏幕宽度计算大小：最小30px，最大50px */
+    width: clamp(30px, 10vw, 50px); 
+    height: clamp(30px, 10vw, 50px); 
     border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: clamp(18px, 4.8vw, 24px); font-weight: 700; font-variant-numeric: tabular-nums;
+    font-size: clamp(14px, 4.5vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums;
   }
   .ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); box-shadow: 0 4px 18px #c0392b55, inset 0 -3px 6px #00000033; color: #fff; }
   .ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); box-shadow: 0 4px 18px #0984e355, inset 0 -3px 6px #00000033; color: #fff; }
   .ball.reveal { animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
   @keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 
-  .divider { display: flex; align-items: center; gap: 8px; margin: clamp(8px, 2vh, 16px) 0; width: 80%; }
+  .divider { display: flex; align-items: center; gap: 8px; margin: clamp(6px, 1.5vh, 12px) 0; width: 80%; }
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
-  .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
+  .divider span { font-size: clamp(9px, 2.5vw, 11px); color: #5a5470; letter-spacing: 2px; }
 
+  /* 复制按钮 */
   .copy-btn {
-    position: absolute;
-    bottom: 10px;
-    right: 12px;
-    padding: 4px 10px;
-    background: rgba(46, 213, 115, 0.1);
-    color: #2ed573;
-    border: 1px solid rgba(46, 213, 115, 0.25);
-    border-radius: 6px;
-    font-size: 11px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s;
-    letter-spacing: 0;
+    position: absolute; bottom: 8px; right: 10px;
+    padding: clamp(3px, 1vh, 5px) clamp(6px, 2vw, 12px);
+    background: rgba(46, 213, 115, 0.1); color: #2ed573;
+    border: 1px solid rgba(46, 213, 115, 0.25); border-radius: 6px;
+    font-size: clamp(10px, 2.8vw, 12px); cursor: pointer; font-family: inherit; transition: all 0.2s;
   }
   .copy-btn:active { transform: scale(0.95); }
   .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .copy-btn:hover:not(:disabled) { background: rgba(46, 213, 115, 0.2); }
 
-  /* 底部信息区容器 */
+  /* 底部信息区 */
   .bottom-info-area {
-    display: flex;
-    flex-direction: column;
-    gap: 12px; /* 两个面板之间的明显间距 */
-    width: 100%;
-    flex-shrink: 0;
+    display: flex; flex-direction: column;
+    gap: clamp(6px, 1.5vh, 12px);
+    width: 100%; flex-shrink: 0;
   }
 
-  /* 通用面板样式 */
   .panel {
     width: 100%; background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; 
-    padding: clamp(12px, 2vh, 18px) 14px;
+    border: 1px solid rgba(255,255,255,0.08); 
+    border-radius: clamp(12px, 3vw, 16px); 
+    padding: clamp(8px, 2vh, 16px) clamp(10px, 3vw, 14px);
   }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px; }
-  .panel-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
-  .panel-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 6px; }
+  .panel-title { font-size: clamp(12px, 3.5vw, 15px); color: #e8e4f0; font-weight: 600; }
+  .panel-info { font-size: clamp(10px, 3vw, 13px); color: #8a84a0; }
 
-  /* 最新开奖面板特有 */
-  .latest-balls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .latest-balls { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.5vw, 8px); flex-wrap: wrap; }
   .mini-ball { 
-    width: clamp(30px, 7vw, 38px); height: clamp(30px, 7vw, 38px); 
+    width: clamp(24px, 7vw, 34px); height: clamp(24px, 7vw, 34px); 
     border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-    font-size: clamp(14px, 3.5vw, 16px); font-weight: 700; 
+    font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; 
   }
   .mini-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .mini-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
 
-  /* 复盘面板特有 */
   .review-ball {
     display: inline-flex; justify-content: center; align-items: center;
-    width: 26px; height: 26px; border-radius: 50%;
-    font-size: 13px; font-weight: bold; margin: 0 2px;
+    width: clamp(22px, 6.5vw, 28px); height: clamp(22px, 6.5vw, 28px); 
+    border-radius: 50%; font-size: clamp(11px, 3vw, 13px); font-weight: bold; margin: 0 2px;
   }
   .review-ball.red-hit { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .review-ball.blue-hit { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
   .review-ball.miss { background: rgba(255,255,255,0.08); color: #7a7490; border: 1px solid rgba(255,255,255,0.1); }
   
-  .review-text { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.6; }
+  .review-text { font-size: clamp(11px, 3vw, 14px); color: #c0bcd0; text-align: left; line-height: 1.5; }
   .review-highlight { color: #2ed573; font-weight: bold; }
 
-  /* 倒计时提示（放进最新开奖面板里） */
   .countdown-tip { 
-    margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); 
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1); 
     display: flex; justify-content: space-between; align-items: center; 
-    font-size: clamp(13px, 3vw, 15px); color: #b0aabf; flex-wrap: wrap; gap: 6px; 
+    font-size: clamp(10px, 3vw, 13px); color: #b0aabf; flex-wrap: wrap; gap: 4px; 
   }
   .countdown-tip b { color: #f0c27f; }
 
-  .toast { 
-    position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%) translateY(20px); 
-    background: #2a2438; border: 1px solid rgba(255,255,255,0.1); color: #ccc; 
-    padding: 10px 24px; border-radius: 8px; font-size: clamp(12px, 3vw, 15px); 
-    opacity: 0; transition: all .35s; pointer-events: none; z-index: 999; 
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
+  /* 弹窗样式 */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
     display: flex; justify-content: center; align-items: center;
-    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-    padding: 20px;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 15px;
   }
   .modal-overlay.show { opacity: 1; pointer-events: auto; }
   
   .modal-content {
-    width: 100%; max-width: 520px; max-height: 85vh;
+    width: 100%; max-width: 500px; max-height: 85vh;
     background: linear-gradient(160deg, #1a1428 0%, #0f0c1a 100%);
-    border: 1px solid rgba(46, 213, 115, 0.3);
-    border-radius: 20px; padding: clamp(20px, 3vh, 28px);
-    position: relative; 
-    transform: scale(0.95); 
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    text-align: left;
-    overflow-y: auto;
+    border: 1px solid rgba(46, 213, 115, 0.3); border-radius: 16px; padding: clamp(16px, 4vw, 24px);
+    transform: scale(0.95); transition: transform 0.3s; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    text-align: left; overflow-y: auto;
   }
   .modal-overlay.show .modal-content { transform: scale(1); }
-
-  .modal-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px; padding-bottom: 12px; 
-    border-bottom: 1px dashed rgba(46,213,115,0.3);
-  }
-  .modal-title-lg {
-    font-size: clamp(15px, 3.8vw, 18px);
-    color: #2ed573;
-    font-weight: 600;
-  }
-  .modal-close {
-    background: rgba(255,255,255,0.1); border: none; color: #ccc;
-    width: 28px; height: 28px; border-radius: 50%;
-    font-size: 16px; cursor: pointer; display: flex; justify-content: center; align-items: center;
-  }
-
-  .modal-text {
-    font-size: clamp(12px, 3vw, 14px);
-    color: #c0bcd0;
-    line-height: 1.8;
-    margin-bottom: 12px;
-  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed rgba(46,213,115,0.3); }
+  .modal-title-lg { font-size: clamp(14px, 4vw, 18px); color: #2ed573; font-weight: 600; }
+  .modal-close { background: rgba(255,255,255,0.1); border: none; color: #ccc; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+  .modal-text { font-size: clamp(11px, 3.2vw, 14px); color: #c0bcd0; line-height: 1.6; margin-bottom: 10px; }
   .modal-text strong { color: #f0c27f; }
   .modal-text span.up { color: #2ed573; font-weight: bold; }
   .modal-text span.down { color: #ff4757; font-weight: bold; }
-
-  .modal-section {
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px dashed rgba(255,255,255,0.08);
-  }
-  .modal-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-  .modal-section-title {
-    font-size: clamp(13px, 3.2vw, 15px);
-    color: #74b9ff;
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
-  .reason-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: clamp(12px, 2.8vw, 13px);
-    line-height: 1.6;
-  }
-  .reason-item .num {
-    flex-shrink: 0;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: rgba(252, 92, 125, 0.2);
-    color: #fc5c7d;
-    font-weight: bold;
-    font-size: 11px;
-  }
-  .reason-item .num.blue {
-    background: rgba(116, 185, 255, 0.2);
-    color: #74b9ff;
-  }
+  .modal-section { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+  .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .modal-section-title { font-size: clamp(12px, 3.5vw, 15px); color: #74b9ff; font-weight: 600; margin-bottom: 8px; }
+  .reason-item { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; font-size: clamp(11px, 3vw, 13px); line-height: 1.5; }
+  .reason-item .num { flex-shrink: 0; display: inline-flex; justify-content: center; align-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(252, 92, 125, 0.2); color: #fc5c7d; font-weight: bold; font-size: 10px; }
+  .reason-item .num.blue { background: rgba(116, 185, 255, 0.2); color: #74b9ff; }
   .reason-item .desc { color: #b0aabf; }
+  .modal-btn { width: 100%; padding: 10px; margin-top: 12px; background: linear-gradient(135deg, #fc5c7d, #6a82fb); color: #fff; border: none; border-radius: 10px; font-size: clamp(13px, 3.5vw, 15px); font-weight: 600; cursor: pointer; font-family: inherit; }
 
-  .modal-btn {
-    width: 100%; padding: 12px; margin-top: 16px;
-    background: linear-gradient(135deg, #fc5c7d, #6a82fb);
-    color: #fff; border: none; border-radius: 12px;
-    font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
-  }
-
-  @media (max-height: 650px) {
-    h1 { font-size: 16px; }
-    .ball { width: 32px; height: 32px; font-size: 14px; }
-    .label, .status-bar { display: none; }
-    .panel { padding: 8px; }
-    .bottom-info-area { gap: 8px; }
-    .modal-content { padding: 16px; }
+  /* 针对于横屏手机或极矮屏幕的极限压缩 */
+  @media (max-height: 550px) {
+    .header-area { display: none; } /* 隐藏标题 */
+    .status-bar { margin-bottom: 4px; }
+    .stage-header { margin-bottom: 4px; padding-bottom: 4px; }
+    .label { display: none; } /* 隐藏“红球6个”标签 */
+    .divider { margin: 4px 0; }
+    .panel-header { margin-bottom: 4px; padding-bottom: 4px; }
+    .bottom-info-area { gap: 4px; }
+    .countdown-tip { margin-top: 4px; padding-top: 4px; }
   }
 </style>
 </head>
@@ -298,11 +236,10 @@
     </span>
   </div>
 
-  <!-- 推荐号码区域 -->
   <div class="stage">
     <div class="stage-header">
       <span class="stage-title">▎ 下期推荐号码</span>
-      <span class="stage-info" id="nextPredictInfo">正在计算下期期号…</span>
+      <span class="stage-info" id="nextPredictInfo">计算中…</span>
     </div>
     
     <div class="stage-body">
@@ -320,9 +257,7 @@
     <button class="copy-btn" id="copyBtn" disabled>📋 复制</button>
   </div>
 
-  <!-- 底部信息区（拆分为两个独立面板） -->
   <div class="bottom-info-area">
-    <!-- 面板1：最新开奖 -->
     <div class="panel" id="latestPanel">
       <div class="panel-header">
         <span class="panel-title">▎最新一期开奖</span>
@@ -336,10 +271,9 @@
       </div>
     </div>
 
-    <!-- 面板2：上次推荐复盘 -->
     <div class="panel" id="reviewPanel" style="display:none;">
       <div class="panel-header">
-        <span class="panel-title">▎ 上次推荐中奖情况</span>
+        <span class="panel-title">▎上次推荐中奖情况</span>
       </div>
       <div class="review-text" id="reviewText"></div>
     </div>
@@ -347,9 +281,8 @@
 
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" style="position:fixed;bottom:15px;left:50%;transform:translateX(-50%) translateY(20px);background:#2a2438;border:1px solid rgba(255,255,255,0.1);color:#ccc;padding:8px 20px;border-radius:8px;font-size:13px;opacity:0;transition:all .35s;pointer-events:none;z-index:999;"></div>
 
-<!-- 详细说明弹窗 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -668,9 +601,13 @@ let countdownInterval = null;
 
 function toast(msg) {
   toastEl.textContent = msg;
-  toastEl.classList.add('show');
+  toastEl.style.opacity = '1';
+  toastEl.style.transform = 'translateX(-50%) translateY(0)';
   clearTimeout(toastEl._t);
-  toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  toastEl._t = setTimeout(() => {
+    toastEl.style.opacity = '0';
+    toastEl.style.transform = 'translateX(-50%) translateY(20px)';
+  }, 2000);
 }
 
 async function copyText(text, successMsg) {
@@ -915,7 +852,7 @@ async function init() {
 
     let reviewHtml = `上次推荐：<br>`;
     
-    reviewHtml += `<div style="margin: 6px 0 10px 0;">`;
+    reviewHtml += `<div style="margin: 4px 0 8px 0;">`;
     lastPredict.red.forEach(n => {
       const isHit = latestDraw.red.includes(n);
       const cls = isHit ? 'review-ball red-hit' : 'review-ball miss';
@@ -938,8 +875,6 @@ async function init() {
     }
     
     reviewText.innerHTML = reviewHtml;
-    
-    // 【核心修改】：显示独立的复盘面板
     reviewPanel.style.display = 'block';
 
     updateCountdown();
