@@ -313,14 +313,15 @@ async function fetchRecent100() {
 }
 
 /* ================================================================
-   2. 算法层
+   2. 算法层（自适应引擎，回溯窗口 30 期）
    ================================================================ */
 let weights = { short: 0.25, mid: 0.20, all: 0.15, omi: 0.20, trans: 0.20 };
 let detailReasonData = null;
 
 function runAdaptiveEngine(history) {
-  const testWindow = 10;
-  if (history.length < 20) return;
+  // 【核心调整】：回溯窗口从 10 期拉长到 30 期，让系统更稳重
+  const testWindow = 30;
+  if (history.length < testWindow + 10) return; 
   
   const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
   const startIdx = history.length - testWindow;
@@ -390,13 +391,13 @@ function runAdaptiveEngine(history) {
     const oldUp = (weights[maxFactor] * 100).toFixed(0);
     const oldDown = (weights[minFactor] * 100).toFixed(0);
     
+    // 微调幅度保持 3%
     weights[maxFactor] += 0.03;
     weights[minFactor] -= 0.03;
     
     const newUp = (weights[maxFactor] * 100).toFixed(0);
     const newDown = (weights[minFactor] * 100).toFixed(0);
 
-    // 顶部简短显示：引擎就绪 · 动态调参中 (近期热门号↑28% / 憋太久的冷号↓17%)
     algoEl.innerHTML = `引擎就绪 · 动态调参中 (<span style="color:#2ed573">${factorNames[maxFactor]}↑${newUp}%</span> / <span style="color:#ff4757">${factorNames[minFactor]}↓${newDown}%</span>)`;
 
     detailReasonData = {
@@ -577,7 +578,7 @@ function openDetailModal() {
     html += `<div class="modal-text">
       系统在后台回顾了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖数据，发现这 5 种选号思路最近的命中表现都差不多，谁也没有明显比别人强，所以本期就没有做特殊偏向，继续保持均衡参考。
     </div>`;
-    html += `<div class="modal-text" style="margin-top:12px;">下面是这 5 种思路最近 10 期具体的命中情况：</div>`;
+    html += `<div class="modal-text" style="margin-top:12px;">下面是这 5 种思路最近 ${detailReasonData.testWindow} 期具体的命中情况：</div>`;
     const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
     for (const k in detailReasonData.allHits) {
       html += `<div class="modal-text">· <strong>${names[k]}</strong>：抓准了 <strong>${detailReasonData.allHits[k]}</strong> 次</div>`;
