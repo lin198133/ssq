@@ -66,6 +66,20 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: 11px; color: #5a5470; letter-spacing: 2px; }
 
+  /* 新增：大复制按钮 */
+  .copy-btn {
+    margin-top: clamp(10px, 2vh, 16px);
+    padding: clamp(10px, 2vh, 14px) clamp(20px, 5vw, 32px);
+    background: linear-gradient(135deg, #2ed573, #0abf53);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: clamp(14px, 3.5vw, 16px); font-weight: 600;
+    cursor: pointer; font-family: inherit; letter-spacing: 1px;
+    box-shadow: 0 6px 20px rgba(46, 213, 115, 0.3);
+    transition: all 0.2s;
+  }
+  .copy-btn:active { transform: scale(0.96); }
+  .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
   .engine-reason {
     width: 100%;
     background: rgba(46,213,115,0.05);
@@ -217,6 +231,7 @@
     <div class="ball-row" id="blueRow">
       <div class="ball blue">?</div>
     </div>
+    <button class="copy-btn" id="copyBtn" disabled>📋 一键复制号码</button>
   </div>
 
   <div class="engine-reason" id="engineReason">
@@ -507,6 +522,7 @@ function computeScores(history, isAdaptive = false) {
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
+const copyBtn = document.getElementById('copyBtn');
 const latestPanel = document.getElementById('latestPanel');
 const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
@@ -549,7 +565,7 @@ async function copyText(text, successMsg) {
     try {
       document.execCommand('copy');
       toast(successMsg);
-    } catch (e) { toast('复制失败，请手动长按复制'); }
+    } catch (e) { toast('复制失败，请长按号码手动复制'); }
     document.body.removeChild(textarea);
   }
 }
@@ -571,24 +587,28 @@ function showRecommend() {
   });
   setBall(blueRow.querySelector('.ball'), blue, 'blue');
 
-  // 核心：自动复制号码到剪贴板
+  // 启用复制按钮
+  copyBtn.disabled = false;
+}
+
+// 复制按钮点击逻辑
+copyBtn.addEventListener('click', () => {
+  if (!modelResult) return;
+  const { red, blue } = modelResult;
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
-  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 推荐号码已自动复制！');
-}
+  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 号码已复制到剪贴板！');
+});
 
 function openDetailModal() {
   if (!detailReasonData) return;
-
   let html = '';
 
   if (detailReasonData.isBalanced) {
     html += `<div class="modal-text">
       系统在后台回顾了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖数据，发现这 5 种选号思路最近的命中表现都差不多，谁也没有明显比别人强，所以本期就没有做特殊偏向，继续保持均衡参考。
     </div>`;
-    html += `<div class="modal-text" style="margin-top:12px;">
-      下面是这 5 种思路最近 10 期具体的命中情况：
-    </div>`;
+    html += `<div class="modal-text" style="margin-top:12px;">下面是这 5 种思路最近 10 期具体的命中情况：</div>`;
     const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
     for (const k in detailReasonData.allHits) {
       html += `<div class="modal-text">· <strong>${names[k]}</strong>：抓准了 <strong>${detailReasonData.allHits[k]}</strong> 次</div>`;
@@ -599,9 +619,7 @@ function openDetailModal() {
       系统在后台推演了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖，看看如果当时按这 5 种思路选号，谁最准。
     </div>`;
     
-    html += `<div class="modal-text">
-      <strong>🔍 各思路命中明细（近 ${detailReasonData.testWindow} 期）：</strong>
-    </div>`;
+    html += `<div class="modal-text"><strong>🔍 各思路命中明细（近 ${detailReasonData.testWindow} 期）：</strong></div>`;
     const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
     for (const k in detailReasonData.allHits) {
       const isMax = names[k] === detailReasonData.maxFactorName;
@@ -699,7 +717,6 @@ async function init() {
 
     dotAlgo.className = 'dot ok';
 
-    // 自动生成推荐号码 + 自动复制
     showRecommend();
 
     const latestDraw = historyData[historyData.length - 1];
