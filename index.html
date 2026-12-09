@@ -48,19 +48,17 @@
   }
   .help-btn:hover { background: rgba(46,213,115,0.4); color: #fff; }
 
-  /* 推荐号码区域（包含新标题栏） */
   .stage {
     flex: 1;
     background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
     padding: clamp(12px, 2vh, 20px) clamp(10px, 2vw, 16px);
     display: flex; flex-direction: column;
-    justify-content: space-between; /* 调整这里，让内容和标题分开 */
+    justify-content: space-between;
     overflow: hidden;
     position: relative;
   }
   
-  /* 新增：推荐区标题栏 */
   .stage-header {
     width: 100%;
     display: flex; justify-content: space-between; align-items: center;
@@ -70,7 +68,6 @@
   .stage-title { font-size: clamp(14px, 3.2vw, 16px); color: #e8e4f0; font-weight: 600; }
   .stage-info { font-size: clamp(12px, 2.8vw, 14px); color: #8a84a0; }
 
-  /* 中间球体区域 */
   .stage-body {
     flex: 1;
     display: flex; flex-direction: column;
@@ -133,8 +130,18 @@
   .mini-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .mini-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
 
-  .predict-review { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.6; }
+  .predict-review { font-size: clamp(13px, 3vw, 15px); color: #c0bcd0; text-align: left; line-height: 1.8; }
   .review-highlight { color: #2ed573; font-weight: bold; }
+
+  /* 新增：复盘区的红蓝小球 */
+  .review-ball {
+    display: inline-flex; justify-content: center; align-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    font-size: 12px; font-weight: bold; margin: 0 2px;
+  }
+  .review-ball.red-hit { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
+  .review-ball.blue-hit { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
+  .review-ball.miss { background: rgba(255,255,255,0.1); color: #8a84a0; border: 1px solid rgba(255,255,255,0.1); }
 
   .next-draw-tip { 
     margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); 
@@ -277,7 +284,6 @@
   </div>
 
   <div class="stage">
-    <!-- 新增：推荐号码的标题栏 -->
     <div class="stage-header">
       <span class="stage-title">▎ 下期推荐号码</span>
       <span class="stage-info" id="nextPredictInfo">正在计算下期期号…</span>
@@ -617,7 +623,7 @@ const latestInfo = document.getElementById('latestInfo');
 const latestBalls = document.getElementById('latestBalls');
 const nextDrawDate = document.getElementById('nextDrawDate');
 const countdownText = document.getElementById('countdownText');
-const nextPredictInfo = document.getElementById('nextPredictInfo'); // 新增
+const nextPredictInfo = document.getElementById('nextPredictInfo');
 const statusData = document.getElementById('statusData');
 const dotData = document.getElementById('dotData');
 const statusAlgo = document.getElementById('statusAlgo');
@@ -852,7 +858,6 @@ async function init() {
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
     
-    // 【核心新增】：推算下一期的期号和开奖日期
     let nextCodeStr = "待定";
     let nextDateStr = "";
     
@@ -884,8 +889,22 @@ async function init() {
     const hitReds = lastPredict.red.filter(n => latestDraw.red.includes(n));
     const hitBlue = lastPredict.blue === latestDraw.blue ? 1 : 0;
 
-    let reviewHtml = `上次推荐：<span style="color:#d0cce0;">${lastPredict.red.map(n=>String(n).padStart(2,'0')).join(' ')} + ${String(lastPredict.blue).padStart(2,'0')}</span><br>`;
+    // 【核心修改】：把推荐号码变成带颜色的球，并区分是否命中
+    let reviewHtml = `上次推荐：<br>`;
     
+    // 渲染推荐的红球
+    reviewHtml += `<div style="margin-bottom: 4px;">`;
+    lastPredict.red.forEach(n => {
+      const isHit = latestDraw.red.includes(n);
+      const cls = isHit ? 'review-ball red-hit' : 'review-ball miss';
+      reviewHtml += `<span class="${cls}">${String(n).padStart(2,'0')}</span>`;
+    });
+    // 渲染推荐的蓝球
+    const isBlueHit = latestDraw.blue === lastPredict.blue;
+    const blueCls = isBlueHit ? 'review-ball blue-hit' : 'review-ball miss';
+    reviewHtml += `<span class="${blueCls}">${String(lastPredict.blue).padStart(2,'0')}</span>`;
+    reviewHtml += `</div>`;
+
     if (hitReds.length === 0 && hitBlue === 0) {
       reviewHtml += `结果：<span style="color:#ff4757;">未中奖</span>`;
     } else {
@@ -896,6 +915,7 @@ async function init() {
         reviewHtml += `<br>🎁 获得：<span style="color:#f0c27f; font-weight:bold;">${prize}</span>`;
       }
     }
+    
     reviewText.innerHTML = reviewHtml;
     predictReview.classList.add('show');
 
