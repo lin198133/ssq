@@ -7,7 +7,6 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   
-  /* 核心：禁止页面滚动，锁死100%高度 */
   html, body { 
     height: 100%; 
     overflow: hidden; 
@@ -20,10 +19,9 @@
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     color: #e8e4f0;
-    padding: 8px; /* 给屏幕边缘留一点点缝隙 */
+    padding: 8px;
   }
 
-  /* 主容器：自适应高度，内部靠 flex 分配空间 */
   .app-container {
     width: 100%; 
     max-width: 620px; 
@@ -31,20 +29,17 @@
     display: flex; 
     flex-direction: column;
     justify-content: space-between;
-    gap: clamp(4px, 1.2vh, 12px); /* 模块之间的间距随屏幕高度自适应 */
+    gap: clamp(4px, 1.2vh, 12px);
   }
 
-  /* 头部 */
   .header-area { text-align: center; flex-shrink: 0; }
   h1 { 
-    /* 字号自适应：最小14px，最大22px，随屏幕宽度变 */
     font-size: clamp(14px, 4.5vw, 22px); 
     font-weight: 600; letter-spacing: 2px;
     background: linear-gradient(90deg, #f0c27f, #fc5c7d, #6a82fb);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
   }
 
-  /* 状态栏 */
   .status-bar {
     display: flex; gap: clamp(6px, 2vw, 16px); flex-wrap: wrap; justify-content: center;
     font-size: clamp(9px, 2.5vw, 12px); color: #8a84a0; flex-shrink: 0;
@@ -55,7 +50,6 @@
   .dot.ok { background: #2ed573; box-shadow: 0 0 8px #2ed57388; }
   .dot.err { background: #ff4757; }
 
-  /* 帮助问号 */
   .help-btn {
     background: rgba(46,213,115,0.2); color: #2ed573;
     border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
@@ -65,9 +59,17 @@
     transition: all 0.2s; flex-shrink: 0; margin-left: 4px;
   }
 
-  /* 推荐号码主区域：占据剩余的全部空间 */
+  /* 导出按钮 */
+  .export-btn {
+    background: rgba(116, 185, 255, 0.15); color: #74b9ff;
+    border: 1px solid rgba(116, 185, 255, 0.3); border-radius: 6px;
+    padding: 2px 8px; font-size: clamp(9px, 2.5vw, 11px); cursor: pointer; 
+    transition: all 0.2s; font-family: inherit; margin-left: 8px;
+  }
+  .export-btn:hover { background: rgba(116, 185, 255, 0.3); color: #fff; }
+
   .stage {
-    flex: 1; /* 自动撑满剩余高度 */
+    flex: 1;
     background: rgba(255,255,255,0.035);
     border: 1px solid rgba(255,255,255,0.08); 
     border-radius: clamp(12px, 3vw, 20px);
@@ -99,10 +101,8 @@
     margin-bottom: clamp(6px, 1.5vh, 12px); 
   }
   
-  /* 号码球自适应 */
   .ball-row { display: flex; justify-content: center; gap: clamp(3px, 1.2vw, 10px); flex-wrap: nowrap; }
   .ball {
-    /* 根据屏幕宽度计算大小：最小30px，最大50px */
     width: clamp(30px, 10vw, 50px); 
     height: clamp(30px, 10vw, 50px); 
     border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -117,7 +117,6 @@
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
   .divider span { font-size: clamp(9px, 2.5vw, 11px); color: #5a5470; letter-spacing: 2px; }
 
-  /* 复制按钮 */
   .copy-btn {
     position: absolute; bottom: 8px; right: 10px;
     padding: clamp(3px, 1vh, 5px) clamp(6px, 2vw, 12px);
@@ -128,7 +127,6 @@
   .copy-btn:active { transform: scale(0.95); }
   .copy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* 底部信息区 */
   .bottom-info-area {
     display: flex; flex-direction: column;
     gap: clamp(6px, 1.5vh, 12px);
@@ -206,12 +204,11 @@
   .reason-item .desc { color: #b0aabf; }
   .modal-btn { width: 100%; padding: 10px; margin-top: 12px; background: linear-gradient(135deg, #fc5c7d, #6a82fb); color: #fff; border: none; border-radius: 10px; font-size: clamp(13px, 3.5vw, 15px); font-weight: 600; cursor: pointer; font-family: inherit; }
 
-  /* 针对于横屏手机或极矮屏幕的极限压缩 */
   @media (max-height: 550px) {
-    .header-area { display: none; } /* 隐藏标题 */
+    .header-area { display: none; }
     .status-bar { margin-bottom: 4px; }
     .stage-header { margin-bottom: 4px; padding-bottom: 4px; }
-    .label { display: none; } /* 隐藏“红球6个”标签 */
+    .label { display: none; }
     .divider { margin: 4px 0; }
     .panel-header { margin-bottom: 4px; padding-bottom: 4px; }
     .bottom-info-area { gap: 4px; }
@@ -233,6 +230,8 @@
       <i class="dot" id="dotAlgo"></i>
       <span id="statusAlgo">系统初始化中…</span>
       <button class="help-btn" id="helpBtn" title="查看详细说明">?</button>
+      <!-- 新增：导出 Excel 按钮 -->
+      <button class="export-btn" id="exportBtn" title="导出最近100期开奖数据">⬇️ 导出Excel</button>
     </span>
   </div>
 
@@ -575,6 +574,7 @@ function computeScores(history, isAdaptive = false) {
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const copyBtn = document.getElementById('copyBtn');
+const exportBtn = document.getElementById('exportBtn');
 const latestPanel = document.getElementById('latestPanel');
 const reviewPanel = document.getElementById('reviewPanel');
 const latestInfo = document.getElementById('latestInfo');
@@ -654,6 +654,36 @@ copyBtn.addEventListener('click', () => {
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
   copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 号码已复制到剪贴板！');
+});
+
+// 【新增功能】：导出为 Excel (CSV)
+exportBtn.addEventListener('click', () => {
+  if (!historyData || historyData.length === 0) {
+    toast('数据尚未加载完成，请稍后');
+    return;
+  }
+
+  let csvContent = "\uFEFF"; // 加 BOM 防止 Excel 乱码
+  csvContent += "期号,开奖日期,红球1,红球2,红球3,红球4,红球5,红球6,蓝球\n";
+
+  historyData.forEach(draw => {
+    const reds = draw.red.map(n => String(n).padStart(2, '0'));
+    const blue = String(draw.blue).padStart(2, '0');
+    const date = draw.date || "";
+    csvContent += `${draw.code},${date},${reds.join(',')},${blue}\n`;
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "双色球近100期开奖.csv"; // 下载文件名
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  
+  toast('📥 表格已生成，正在下载…');
 });
 
 function openDetailModal() {
