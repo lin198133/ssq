@@ -645,13 +645,13 @@ function showRecommend() {
   copyBtn.disabled = false;
 }
 
-// 【核心修改】：复制格式改为三行
+// 复制格式：红球：... / 蓝球：... / 双色球一注
 copyBtn.addEventListener('click', () => {
   if (!modelResult) return;
   const { red, blue } = modelResult;
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
-  copyText(`红球开奖号码：${rStr}\n蓝球开奖号码：${bStr}\n双色球一注`, '✅ 号码已复制到剪贴板！');
+  copyText(`红球：${rStr}\n蓝球：${bStr}\n双色球一注`, '✅ 号码已复制到剪贴板！');
 });
 
 // 导出 Excel
