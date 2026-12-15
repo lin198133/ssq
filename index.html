@@ -59,7 +59,6 @@
     transition: all 0.2s; flex-shrink: 0; margin-left: 4px;
   }
 
-  /* 导出按钮 */
   .export-btn {
     background: rgba(116, 185, 255, 0.15); color: #74b9ff;
     border: 1px solid rgba(116, 185, 255, 0.3); border-radius: 6px;
@@ -171,7 +170,6 @@
   }
   .countdown-tip b { color: #f0c27f; }
 
-  /* 弹窗样式 */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
@@ -230,7 +228,6 @@
       <i class="dot" id="dotAlgo"></i>
       <span id="statusAlgo">系统初始化中…</span>
       <button class="help-btn" id="helpBtn" title="查看详细说明">?</button>
-      <!-- 新增：导出 Excel 按钮 -->
       <button class="export-btn" id="exportBtn" title="导出最近100期开奖数据">⬇️ 导出Excel</button>
     </span>
   </div>
@@ -648,22 +645,23 @@ function showRecommend() {
   copyBtn.disabled = false;
 }
 
+// 【核心修改】：复制格式改为三行
 copyBtn.addEventListener('click', () => {
   if (!modelResult) return;
   const { red, blue } = modelResult;
   const rStr = red.map(n => String(n).padStart(2, '0')).join(' · ');
   const bStr = String(blue).padStart(2, '0');
-  copyText(`红球：${rStr}\n蓝球：${bStr}`, '✅ 号码已复制到剪贴板！');
+  copyText(`红球开奖号码：${rStr}\n蓝球开奖号码：${bStr}\n双色球一注`, '✅ 号码已复制到剪贴板！');
 });
 
-// 【新增功能】：导出为 Excel (CSV)
+// 导出 Excel
 exportBtn.addEventListener('click', () => {
   if (!historyData || historyData.length === 0) {
     toast('数据尚未加载完成，请稍后');
     return;
   }
 
-  let csvContent = "\uFEFF"; // 加 BOM 防止 Excel 乱码
+  let csvContent = "\uFEFF";
   csvContent += "期号,开奖日期,红球1,红球2,红球3,红球4,红球5,红球6,蓝球\n";
 
   historyData.forEach(draw => {
@@ -677,7 +675,7 @@ exportBtn.addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "双色球近100期开奖.csv"; // 下载文件名
+  link.download = "双色球近100期开奖.csv";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
