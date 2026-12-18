@@ -6,38 +6,28 @@
 <title>双色球 · 智能选号</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
-  html, body { 
-    height: 100%; 
-    overflow: hidden; 
-    background: #0f0c1a;
-  }
-  
+  html, body { height: 100%; overflow: hidden; background: #0f0c1a; }
   body {
     font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
     background: linear-gradient(160deg, #0f0c1a 0%, #1a1428 45%, #0d1a1f 100%);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    color: #e8e4f0;
-    padding: 8px;
+    color: #e8e4f0; padding: 8px;
   }
 
   .app-container {
-    width: 100%; 
-    max-width: 620px; 
-    height: 100%;
-    display: flex; 
-    flex-direction: column;
+    width: 100%; max-width: 620px; height: 100%;
+    display: flex; flex-direction: column;
     justify-content: space-between;
     gap: clamp(4px, 1.2vh, 12px);
   }
 
   .header-area { text-align: center; flex-shrink: 0; }
-  h1 { 
-    font-size: clamp(14px, 4.5vw, 22px); 
+  h1 {
+    font-size: clamp(14px, 4.5vw, 22px);
     font-weight: 600; letter-spacing: 2px;
     background: linear-gradient(90deg, #f0c27f, #fc5c7d, #6a82fb);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
   .status-bar {
@@ -53,32 +43,40 @@
   .help-btn {
     background: rgba(46,213,115,0.2); color: #2ed573;
     border: 1px solid rgba(46,213,115,0.4); border-radius: 50%;
-    width: clamp(14px, 4vw, 18px); height: clamp(14px, 4vw, 18px); 
+    width: clamp(14px, 4vw, 18px); height: clamp(14px, 4vw, 18px);
     display: inline-flex; justify-content: center; align-items: center;
-    font-size: clamp(9px, 2.5vw, 11px); font-weight: bold; cursor: pointer; 
+    font-size: clamp(9px, 2.5vw, 11px); font-weight: bold; cursor: pointer;
     transition: all 0.2s; flex-shrink: 0; margin-left: 4px;
   }
 
   .export-btn {
     background: rgba(116, 185, 255, 0.15); color: #74b9ff;
     border: 1px solid rgba(116, 185, 255, 0.3); border-radius: 6px;
-    padding: 2px 8px; font-size: clamp(9px, 2.5vw, 11px); cursor: pointer; 
+    padding: 2px 8px; font-size: clamp(9px, 2.5vw, 11px); cursor: pointer;
     transition: all 0.2s; font-family: inherit; margin-left: 8px;
   }
   .export-btn:hover { background: rgba(116, 185, 255, 0.3); color: #fff; }
 
+  /* 新增：盲测战绩按钮 */
+  .backtest-btn {
+    background: rgba(240, 194, 127, 0.15); color: #f0c27f;
+    border: 1px solid rgba(240, 194, 127, 0.3); border-radius: 6px;
+    padding: 2px 8px; font-size: clamp(9px, 2.5vw, 11px); cursor: pointer;
+    transition: all 0.2s; font-family: inherit; margin-left: 8px;
+  }
+  .backtest-btn:hover { background: rgba(240, 194, 127, 0.3); color: #fff; }
+
   .stage {
     flex: 1;
     background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(255,255,255,0.08); 
+    border: 1px solid rgba(255,255,255,0.08);
     border-radius: clamp(12px, 3vw, 20px);
     padding: clamp(8px, 2vh, 20px) clamp(8px, 2vw, 16px);
     display: flex; flex-direction: column;
     justify-content: space-between;
-    overflow: hidden;
-    position: relative;
+    overflow: hidden; position: relative;
   }
-  
+
   .stage-header {
     width: 100%;
     display: flex; justify-content: space-between; align-items: center;
@@ -89,21 +87,18 @@
   .stage-info { font-size: clamp(10px, 3vw, 13px); color: #8a84a0; }
 
   .stage-body {
-    flex: 1;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
-    width: 100%;
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; width: 100%;
   }
 
-  .label { 
-    font-size: clamp(10px, 2.8vw, 13px); color: #6a6480; letter-spacing: 2px; 
-    margin-bottom: clamp(6px, 1.5vh, 12px); 
+  .label {
+    font-size: clamp(10px, 2.8vw, 13px); color: #6a6480; letter-spacing: 2px;
+    margin-bottom: clamp(6px, 1.5vh, 12px);
   }
-  
+
   .ball-row { display: flex; justify-content: center; gap: clamp(3px, 1.2vw, 10px); flex-wrap: nowrap; }
   .ball {
-    width: clamp(30px, 10vw, 50px); 
-    height: clamp(30px, 10vw, 50px); 
+    width: clamp(30px, 10vw, 50px); height: clamp(30px, 10vw, 50px);
     border-radius: 50%; display: flex; align-items: center; justify-content: center;
     font-size: clamp(14px, 4.5vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums;
   }
@@ -134,8 +129,8 @@
 
   .panel {
     width: 100%; background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(255,255,255,0.08); 
-    border-radius: clamp(12px, 3vw, 16px); 
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: clamp(12px, 3vw, 16px);
     padding: clamp(8px, 2vh, 16px) clamp(10px, 3vw, 14px);
   }
   .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 6px; }
@@ -143,33 +138,34 @@
   .panel-info { font-size: clamp(10px, 3vw, 13px); color: #8a84a0; }
 
   .latest-balls { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.5vw, 8px); flex-wrap: wrap; }
-  .mini-ball { 
-    width: clamp(24px, 7vw, 34px); height: clamp(24px, 7vw, 34px); 
-    border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-    font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; 
+  .mini-ball {
+    width: clamp(24px, 7vw, 34px); height: clamp(24px, 7vw, 34px);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(12px, 3.5vw, 15px); font-weight: 700;
   }
   .mini-ball.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .mini-ball.blue { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
 
   .review-ball {
     display: inline-flex; justify-content: center; align-items: center;
-    width: clamp(22px, 6.5vw, 28px); height: clamp(22px, 6.5vw, 28px); 
+    width: clamp(22px, 6.5vw, 28px); height: clamp(22px, 6.5vw, 28px);
     border-radius: 50%; font-size: clamp(11px, 3vw, 13px); font-weight: bold; margin: 0 2px;
   }
   .review-ball.red-hit { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b 70%); color: #fff; }
   .review-ball.blue-hit { background: radial-gradient(circle at 35% 30%, #74b9ff, #0984e3 70%); color: #fff; }
   .review-ball.miss { background: rgba(255,255,255,0.08); color: #7a7490; border: 1px solid rgba(255,255,255,0.1); }
-  
+
   .review-text { font-size: clamp(11px, 3vw, 14px); color: #c0bcd0; text-align: left; line-height: 1.5; }
   .review-highlight { color: #2ed573; font-weight: bold; }
 
-  .countdown-tip { 
-    margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1); 
-    display: flex; justify-content: space-between; align-items: center; 
-    font-size: clamp(10px, 3vw, 13px); color: #b0aabf; flex-wrap: wrap; gap: 4px; 
+  .countdown-tip {
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: clamp(10px, 3vw, 13px); color: #b0aabf; flex-wrap: wrap; gap: 4px;
   }
   .countdown-tip b { color: #f0c27f; }
 
+  /* 弹窗 */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
@@ -177,7 +173,7 @@
     z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 15px;
   }
   .modal-overlay.show { opacity: 1; pointer-events: auto; }
-  
+
   .modal-content {
     width: 100%; max-width: 500px; max-height: 85vh;
     background: linear-gradient(160deg, #1a1428 0%, #0f0c1a 100%);
@@ -217,7 +213,7 @@
 <body>
 
 <div class="app-container">
-  
+
   <div class="header-area">
     <h1>双色球 · 选号助手</h1>
   </div>
@@ -228,6 +224,7 @@
       <i class="dot" id="dotAlgo"></i>
       <span id="statusAlgo">系统初始化中…</span>
       <button class="help-btn" id="helpBtn" title="查看详细说明">?</button>
+      <button class="backtest-btn" id="backtestBtn" title="近100期盲测战绩">📜 盲测战绩</button>
       <button class="export-btn" id="exportBtn" title="导出最近100期开奖数据">⬇️ 导出Excel</button>
     </span>
   </div>
@@ -237,7 +234,7 @@
       <span class="stage-title">▎ 下期推荐号码</span>
       <span class="stage-info" id="nextPredictInfo">计算中…</span>
     </div>
-    
+
     <div class="stage-body">
       <div class="label">红球 · 6个</div>
       <div class="ball-row" id="redRow">
@@ -249,7 +246,7 @@
         <div class="ball blue">?</div>
       </div>
     </div>
-    
+
     <button class="copy-btn" id="copyBtn" disabled>📋 复制</button>
   </div>
 
@@ -260,7 +257,7 @@
         <span class="panel-info" id="latestInfo"></span>
       </div>
       <div class="latest-balls" id="latestBalls"></div>
-      
+
       <div class="countdown-tip" id="nextDrawTip">
         <span>⏰ 下次开奖：<b id="nextDrawDate">计算中…</b></span>
         <span id="countdownText" style="color:#2ed573; font-weight:600;"></span>
@@ -279,6 +276,7 @@
 
 <div class="toast" id="toast" style="position:fixed;bottom:15px;left:50%;transform:translateX(-50%) translateY(20px);background:#2a2438;border:1px solid rgba(255,255,255,0.1);color:#ccc;padding:8px 20px;border-radius:8px;font-size:13px;opacity:0;transition:all .35s;pointer-events:none;z-index:999;"></div>
 
+<!-- 详细说明弹窗 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -290,6 +288,18 @@
   </div>
 </div>
 
+<!-- 新增：盲测战绩弹窗 -->
+<div class="modal-overlay" id="backtestModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title-lg">📜 近100期盲测战绩</div>
+      <button class="modal-close" id="backtestCloseBtn">✕</button>
+    </div>
+    <div id="backtestContent"></div>
+    <button class="modal-btn" id="backtestUnderstandBtn">我明白了</button>
+  </div>
+</div>
+
 <script>
 /* ================================================================
    1. 数据层
@@ -297,7 +307,7 @@
 const DATA_SOURCES = [
   {
     name: '500.com (自建代理)',
-    url: () => `https://ssqsj.813301.xyz/ssq`, 
+    url: () => `https://ssqsj.813301.xyz/ssq`,
     parse: (htmlText) => {
         const parser = new DOMParser();
         const doc = parser.parseFromString(htmlText, "text/html");
@@ -313,7 +323,7 @@ const DATA_SOURCES = [
                     if (!isNaN(val)) reds.push(val);
                 }
                 const blue = parseInt(tds[7].textContent.trim());
-                const date = tds[tds.length - 1].textContent.trim(); 
+                const date = tds[tds.length - 1].textContent.trim();
                 if (reds.length === 6 && !isNaN(blue)) {
                     data.push({ code, red: reds, blue, date });
                 }
@@ -358,34 +368,34 @@ let lockedNumberReasons = null;
 
 function runAdaptiveEngine(history) {
   const testWindow = 30;
-  if (history.length < testWindow + 10) return; 
-  
+  if (history.length < testWindow + 10) return;
+
   const factorHits = { short: 0, mid: 0, all: 0, omi: 0, trans: 0 };
   const startIdx = history.length - testWindow;
-  
+
   for (let i = 0; i < testWindow; i++) {
     const trainData = history.slice(0, startIdx + i);
     const realDraw = history[startIdx + i];
     const n = trainData.length;
-    
+
     const redFreqShort = new Array(34).fill(0);
     const redFreqMid = new Array(34).fill(0);
     const redFreqAll = new Array(34).fill(0);
     const redOmission = new Array(34).fill(n);
     const redTransitionIn = new Array(34).fill(0);
-    
+
     trainData.forEach((d, idx) => {
-      d.red.forEach(r => { 
-        redFreqAll[r]++; 
-        if (idx >= n - 20) redFreqShort[r]++; 
-        if (idx >= n - 50) redFreqMid[r]++; 
+      d.red.forEach(r => {
+        redFreqAll[r]++;
+        if (idx >= n - 20) redFreqShort[r]++;
+        if (idx >= n - 50) redFreqMid[r]++;
       });
     });
-    
+
     for (let j = n - 1; j >= 0; j--) {
       trainData[j].red.forEach(r => { if (redOmission[r] === n) redOmission[r] = n - 1 - j; });
     }
-    
+
     let transDenom = 0;
     for (let j = 0; j < n - 1; j++) {
       const prev = new Set(trainData[j].red);
@@ -416,7 +426,7 @@ function runAdaptiveEngine(history) {
   const factorNames = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
   let maxFactor = 'short', minFactor = 'short';
   let maxHit = -1, minHit = Infinity;
-  
+
   for (const key in factorHits) {
     if (factorHits[key] > maxHit) { maxHit = factorHits[key]; maxFactor = key; }
     if (factorHits[key] < minHit) { minHit = factorHits[key]; minFactor = key; }
@@ -427,10 +437,10 @@ function runAdaptiveEngine(history) {
   if (maxFactor !== minFactor) {
     const oldUp = (weights[maxFactor] * 100).toFixed(0);
     const oldDown = (weights[minFactor] * 100).toFixed(0);
-    
+
     weights[maxFactor] += 0.03;
     weights[minFactor] -= 0.03;
-    
+
     const newUp = (weights[maxFactor] * 100).toFixed(0);
     const newDown = (weights[minFactor] * 100).toFixed(0);
 
@@ -536,7 +546,7 @@ function computeScores(history, isAdaptive = false) {
   for (let b = 1; b <= 16; b++) {
     const s = 0.35 * bShortN[b] + 0.25 * bAllN[b] + 0.40 * bOmiN[b];
     blueScores.push({ num: b, score: s });
-    
+
     const omi = blueOmission[b];
     const fShort = blueFreqShort[b];
     let reason = "";
@@ -555,8 +565,8 @@ function computeScores(history, isAdaptive = false) {
   blueScores.sort((a, b) => b.score - a.score || a.num - b.num);
   const topBlue = blueScores[0].num;
 
-  return { 
-    red: topRed, 
+  return {
+    red: topRed,
     blue: topBlue,
     reasons: {
       red: topRed.map(n => ({ num: n, reason: redReasons[n] })),
@@ -566,12 +576,26 @@ function computeScores(history, isAdaptive = false) {
 }
 
 /* ================================================================
-   3. UI 层
+   3. 奖级判断
+   ================================================================ */
+function getPrizeInfo(hitRed, hitBlue) {
+  if (hitRed === 6 && hitBlue === 1) return { level: 1, text: '一等奖（浮动奖金，最高 1000 万）' };
+  if (hitRed === 6 && hitBlue === 0) return { level: 2, text: '二等奖（浮动奖金，通常几十万）' };
+  if (hitRed === 5 && hitBlue === 1) return { level: 3, text: '三等奖（固定 3000 元）' };
+  if ((hitRed === 5 && hitBlue === 0) || (hitRed === 4 && hitBlue === 1)) return { level: 4, text: '四等奖（固定 200 元）' };
+  if ((hitRed === 4 && hitBlue === 0) || (hitRed === 3 && hitBlue === 1)) return { level: 5, text: '五等奖（固定 10 元）' };
+  if (hitBlue === 1) return { level: 6, text: '六等奖（固定 5 元）' };
+  return null;
+}
+
+/* ================================================================
+   4. UI 层
    ================================================================ */
 const redRow = document.getElementById('redRow');
 const blueRow = document.getElementById('blueRow');
 const copyBtn = document.getElementById('copyBtn');
 const exportBtn = document.getElementById('exportBtn');
+const backtestBtn = document.getElementById('backtestBtn');
 const latestPanel = document.getElementById('latestPanel');
 const reviewPanel = document.getElementById('reviewPanel');
 const latestInfo = document.getElementById('latestInfo');
@@ -591,6 +615,11 @@ const detailModal = document.getElementById('detailModal');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 const modalUnderstandBtn = document.getElementById('modalUnderstandBtn');
 const detailContent = document.getElementById('detailContent');
+
+const backtestModal = document.getElementById('backtestModal');
+const backtestCloseBtn = document.getElementById('backtestCloseBtn');
+const backtestUnderstandBtn = document.getElementById('backtestUnderstandBtn');
+const backtestContent = document.getElementById('backtestContent');
 
 let historyData = null;
 let modelResult = null;
@@ -632,7 +661,7 @@ function setBall(el, num, cls) {
 function showRecommend() {
   if (!modelResult) { toast('数据尚未就绪'); return; }
   const { red, blue, reasons } = modelResult;
-  
+
   const redBalls = redRow.querySelectorAll('.ball');
   red.forEach((num, i) => {
     setBall(redBalls[i], num, 'red');
@@ -645,7 +674,7 @@ function showRecommend() {
   copyBtn.disabled = false;
 }
 
-// 复制格式：红球：... / 蓝球：... / 双色球一注
+// 复制格式
 copyBtn.addEventListener('click', () => {
   if (!modelResult) return;
   const { red, blue } = modelResult;
@@ -680,10 +709,121 @@ exportBtn.addEventListener('click', () => {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-  
+
   toast('📥 表格已生成，正在下载…');
 });
 
+// ============ 盲测战绩弹窗 ============
+backtestBtn.addEventListener('click', () => {
+  if (!historyData || historyData.length < 50) {
+    toast('数据不足，稍后再试');
+    return;
+  }
+
+  // 对近 100 期逐期做“截至当期之前”的盲测
+  // 注意：为了保证每期预测只使用该期之前的数据，从第 31 期起可以开始测
+  let best = null;
+  let totalTested = 0;
+  let totalHitRed = 0;
+  let totalHitBlue = 0;
+
+  for (let i = 30; i < historyData.length; i++) {
+    const trainData = historyData.slice(0, i);
+    const realDraw = historyData[i];
+    const pred = computeScores(trainData, true);
+
+    const hitReds = pred.red.filter(n => realDraw.red.includes(n));
+    const hitBlue = pred.blue === realDraw.blue ? 1 : 0;
+
+    const prize = getPrizeInfo(hitReds.length, hitBlue);
+
+    totalTested++;
+    totalHitRed += hitReds.length;
+    totalHitBlue += hitBlue;
+
+    if (!best || (prize && (!best.prize || prize.level < best.prize.level)) ||
+        (!best.prize && hitReds.length + hitBlue > best.hitReds.length + best.hitBlue)) {
+      best = {
+        code: realDraw.code,
+        date: realDraw.date,
+        realRed: realDraw.red,
+        realBlue: realDraw.blue,
+        predRed: pred.red,
+        predBlue: pred.blue,
+        hitReds,
+        hitBlue,
+        prize
+      };
+    }
+  }
+
+  let html = '';
+
+  if (best) {
+    const isRedHit = (n) => best.hitReds.includes(n);
+    const isBlueHit = best.hitBlue === 1;
+
+    html += `<div class="modal-section">
+      <div class="modal-section-title">🏆 表现最好的一期</div>
+      <div class="modal-text">
+        <strong>第 ${best.code} 期</strong>（${best.date || '日期未知'}）
+      </div>
+      <div class="modal-text">
+        <strong>真实开奖号码：</strong><br>
+        ${best.realRed.map(n => `<span class="review-ball ${isRedHit(n) ? 'red-hit' : 'miss'}">${String(n).padStart(2,'0')}</span>`).join('')}
+        <span class="review-ball ${isBlueHit ? 'blue-hit' : 'miss'}">${String(best.realBlue).padStart(2,'0')}</span>
+      </div>
+      <div class="modal-text">
+        <strong>当时推荐号码：</strong><br>
+        ${best.predRed.map(n => `<span class="review-ball ${isRedHit(n) ? 'red-hit' : 'miss'}">${String(n).padStart(2,'0')}</span>`).join('')}
+        <span class="review-ball ${isBlueHit ? 'blue-hit' : 'miss'}">${String(best.predBlue).padStart(2,'0')}</span>
+      </div>
+      <div class="modal-text">
+        <strong>命中情况：</strong>
+        中 <span class="up">${best.hitReds.length}</span> 个红球，<span class="up">${best.hitBlue}</span> 个蓝球
+      </div>
+    `;
+
+    if (best.prize) {
+      html += `<div class="modal-text">
+        🎁 <strong>奖级：</strong>${best.prize.text}
+      </div>`;
+    } else {
+      html += `<div class="modal-text">😅 未达到中奖门槛（差一点就中六等奖了）</div>`;
+    }
+
+    html += `</div>`;
+  }
+
+  const avgRed = totalTested ? (totalHitRed / totalTested).toFixed(2) : '0';
+  const avgBlue = totalTested ? (totalHitBlue / totalTested).toFixed(2) : '0';
+
+  html += `<div class="modal-section">
+    <div class="modal-section-title">📊 全样本盲测统计</div>
+    <div class="modal-text">
+      共盲测 <strong>${totalTested}</strong> 期（每期都用“之前”的历史数据预测，绝不作弊）。<br>
+      平均每期命中 <span class="up">${avgRed}</span> 个红球，<span class="up">${avgBlue}</span> 个蓝球。
+    </div>
+    <div class="modal-text" style="font-size:12px; color:#9a94b0;">
+      注：双色球每期独立随机，历史盲测仅展示模型的历史表现，不代表未来结果。
+    </div>
+  </div>`;
+
+  backtestContent.innerHTML = html;
+  backtestModal.classList.add('show');
+});
+
+backtestCloseBtn.addEventListener('click', () => {
+  backtestModal.classList.remove('show');
+});
+backtestUnderstandBtn.addEventListener('click', () => {
+  backtestModal.classList.remove('show');
+});
+backtestModal.addEventListener('click', (e) => {
+  if (e.target === backtestModal) backtestModal.classList.remove('show');
+});
+
+// 详细说明弹窗
 function openDetailModal() {
   if (!detailReasonData) return;
   let html = '';
@@ -693,7 +833,7 @@ function openDetailModal() {
       <div class="modal-section-title">🎯 下期推荐号码是怎么选出来的？</div>
       <div class="modal-text" style="margin-bottom:10px;">系统对每个号码进行了综合打分，以下是被选中的号码及其核心入选理由：</div>
     `;
-    
+
     lockedNumberReasons.red.forEach(item => {
       html += `<div class="reason-item">
         <span class="num">${String(item.num).padStart(2, '0')}</span>
@@ -727,7 +867,7 @@ function openDetailModal() {
       <strong>📊 调整依据：</strong><br>
       系统在后台推演了最近 <strong>${detailReasonData.testWindow} 期</strong> 的开奖，看看如果当时按这 5 种思路选号，谁最准。
     </div>`;
-    
+
     html += `<div class="modal-text"><strong>🔍 各思路命中明细（近 ${detailReasonData.testWindow} 期）：</strong></div>`;
     const names = { short: '近期热门号', mid: '中期稳定号', all: '长期底仓号', omi: '憋太久的冷号', trans: '带出关联号' };
     for (const k in detailReasonData.allHits) {
@@ -749,7 +889,7 @@ function openDetailModal() {
       补充说明：每次调整幅度固定为 3%，总量始终保持 100%。所以如果某一边上调，另一边必然下降相同的幅度，保证整体的平衡。
     </div>`;
   }
-  
+
   html += `</div>`;
 
   detailContent.innerHTML = html;
@@ -767,20 +907,6 @@ detailModal.addEventListener('click', (e) => {
   if (e.target === detailModal) closeDetailModal();
 });
 
-function getPrizeInfo(hitRed, hitBlue) {
-  if (hitRed === 6 && hitBlue === 1) return '一等奖（浮动奖金，最高 1000 万）';
-  if (hitRed === 6 && hitBlue === 0) return '二等奖（浮动奖金，通常几十万）';
-  if (hitRed === 5 && hitBlue === 1) return '三等奖（固定 3000 元）';
-  if (hitRed === 5 && hitBlue === 0) return '四等奖（固定 200 元）';
-  if (hitRed === 4 && hitBlue === 1) return '四等奖（固定 200 元）';
-  if (hitRed === 4 && hitBlue === 0) return '五等奖（固定 10 元）';
-  if (hitRed === 3 && hitBlue === 1) return '五等奖（固定 10 元）';
-  if (hitRed === 2 && hitBlue === 1) return '六等奖（固定 5 元）';
-  if (hitRed === 1 && hitBlue === 1) return '六等奖（固定 5 元）';
-  if (hitRed === 0 && hitBlue === 1) return '六等奖（固定 5 元）';
-  return null;
-}
-
 // ================= 下次开奖日期计算 =================
 function isHoliday(date) {
   const y = date.getFullYear(); const m = date.getMonth() + 1; const d = date.getDate();
@@ -789,7 +915,7 @@ function isHoliday(date) {
   return false;
 }
 function getNextDrawDate() {
-  const dayMap = { 0: '日', 2: '二', 4: '四' }; 
+  const dayMap = { 0: '日', 2: '二', 4: '四' };
   let now = new Date();
   for (let i = 0; i < 30; i++) {
     let checkDate = new Date(now);
@@ -799,7 +925,7 @@ function getNextDrawDate() {
       if (i === 0) {
         const deadline = new Date(now);
         deadline.setHours(21, 15, 0, 0);
-        if (now > deadline) continue; 
+        if (now > deadline) continue;
       }
       if (!isHoliday(checkDate)) {
         const y = checkDate.getFullYear(); const m = String(checkDate.getMonth() + 1).padStart(2, '0'); const d = String(checkDate.getDate()).padStart(2, '0');
@@ -832,8 +958,8 @@ async function init() {
 
   try {
     const fetchResult = await fetchRecent100();
-    historyData = fetchResult.data; 
-    
+    historyData = fetchResult.data;
+
     dotData.className = 'dot ok';
     statusData.textContent = `数据已更新（第 ${historyData[historyData.length - 1].code} 期）`;
 
@@ -846,21 +972,21 @@ async function init() {
 
     const latestDraw = historyData[historyData.length - 1];
     latestInfo.textContent = `第 ${latestDraw.code} 期 | ${latestDraw.date || ''}`;
-    
+
     let nextCodeStr = "待定";
     let nextDateStr = "";
-    
+
     const currentCodeNum = parseInt(latestDraw.code.replace(/\D/g, ''));
     if (!isNaN(currentCodeNum)) {
         nextCodeStr = "第 " + (currentCodeNum + 1) + " 期";
     }
-    
+
     const nextDrawInfo = getNextDrawDate();
     if (nextDrawInfo) {
         const parts = nextDrawInfo.dateStr.split(' ');
         nextDateStr = parts[0];
     }
-    
+
     nextPredictInfo.textContent = `${nextCodeStr} | ${nextDateStr}`;
 
     let ballsHtml = '';
@@ -869,17 +995,17 @@ async function init() {
     });
     ballsHtml += `<div class="mini-ball blue">${String(latestDraw.blue).padStart(2, '0')}</div>`;
     latestBalls.innerHTML = ballsHtml;
-    
+
     latestPanel.classList.add('show');
 
-    const trainData = historyData.slice(0, historyData.length - 1); 
-    const lastPredict = computeScores(trainData, true); 
+    const trainData = historyData.slice(0, historyData.length - 1);
+    const lastPredict = computeScores(trainData, true);
 
     const hitReds = lastPredict.red.filter(n => latestDraw.red.includes(n));
     const hitBlue = lastPredict.blue === latestDraw.blue ? 1 : 0;
 
     let reviewHtml = `上次推荐：<br>`;
-    
+
     reviewHtml += `<div style="margin: 4px 0 8px 0;">`;
     lastPredict.red.forEach(n => {
       const isHit = latestDraw.red.includes(n);
@@ -895,13 +1021,13 @@ async function init() {
       reviewHtml += `结果：<span style="color:#ff4757;">未中奖</span>`;
     } else {
       reviewHtml += `结果：中了 <span class="review-highlight">${hitReds.length}</span> 个红球，<span class="review-highlight">${hitBlue}</span> 个蓝球 `;
-      
+
       const prize = getPrizeInfo(hitReds.length, hitBlue);
       if (prize) {
-        reviewHtml += `<br>🎁 获得：<span style="color:#f0c27f; font-weight:bold;">${prize}</span>`;
+        reviewHtml += `<br>🎁 获得：<span style="color:#f0c27f; font-weight:bold;">${prize.text}</span>`;
       }
     }
-    
+
     reviewText.innerHTML = reviewHtml;
     reviewPanel.style.display = 'block';
 
